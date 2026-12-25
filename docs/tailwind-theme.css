@@ -1,0 +1,28 @@
+/* Tailwind v4: mapea los roles a utilidades (bg-surface, text-muted...). Hugo: pipeline con Tailwind CLI. */
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-bg-app: var(--c-bg-app);
+  --color-surface: var(--c-surface);
+  --color-surface-raised: var(--c-surface-raised);
+  --color-border: var(--c-border);
+  --color-border-input: var(--c-border-input);
+  --color-text: var(--c-text);
+  --color-text-muted: var(--c-text-muted);
+  --color-accent: var(--c-accent);
+  --color-on-accent: var(--c-on-accent);
+  --color-accent-soft: var(--c-accent-soft);
+  --color-on-accent-soft: var(--c-on-accent-soft);
+  --color-target-text: var(--c-target-text);
+  --color-bubble-in: var(--c-bubble-in);
+  --color-on-bubble-in: var(--c-on-bubble-in);
+  --color-bubble-out: var(--c-bubble-out);
+  --color-on-bubble-out: var(--c-on-bubble-out);
+  --color-danger: var(--c-danger);
+  --color-success: var(--c-success);
+  --color-warning: var(--c-warning);
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+}

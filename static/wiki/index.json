@@ -1,0 +1,50 @@
+[
+  {
+    "slug": "vitalidad-y-desplazamiento-linguistico",
+    "title": "Vitalidad lingüística y desplazamiento",
+    "subtitle": "Transmisión intergeneracional, dominios de uso y ecología de las lenguas",
+    "category": "concepts",
+    "summary": "Conceptos clave para analizar cuándo una lengua se mantiene viva en el hogar y la comunidad o retrocede en espacios públicos, escolares y digitales.",
+    "tags": [
+      "vitalidad",
+      "sociolinguistica",
+      "transmision",
+      "dominios-de-uso"
+    ],
+    "author": "Diego Esteban Fierro",
+    "publishedAt": "2026-11-10",
+    "updatedAt": "2026-11-20"
+  },
+  {
+    "slug": "mapuzugun",
+    "title": "Mapuzugun (arn)",
+    "subtitle": "Lengua del Wallmapu, grafemario azumchefe y práctica cotidiana",
+    "category": "languages",
+    "summary": "Panorama general del mapuzugun, su relación con el territorio y la comunidad hablante, las convenciones ortográficas como azumchefe y su estudio con tarjetas y repetición espaciada.",
+    "tags": [
+      "mapuzugun",
+      "arn",
+      "azumchefe",
+      "lenguas-indigenas"
+    ],
+    "author": "Diego Esteban Fierro",
+    "publishedAt": "2026-11-05",
+    "updatedAt": "2026-11-18"
+  },
+  {
+    "slug": "wallmapu-y-sur-andino",
+    "title": "Geografía social del sur y los Andes: territorios y redes de habla",
+    "subtitle": "Movilidad, espacios rurales y urbanos y convivencia lingüística",
+    "category": "territories",
+    "summary": "Cómo la geografía social, las rutas de movilidad y la configuración territorial influyen en el uso cotidiano y la transmisión de lenguas en el sur y los Andes.",
+    "tags": [
+      "geografia-social",
+      "territorio",
+      "movilidad",
+      "contacto-linguistico"
+    ],
+    "author": "Diego Esteban Fierro",
+    "publishedAt": "2026-11-01",
+    "updatedAt": "2026-11-15"
+  }
+]

@@ -1,0 +1,18 @@
+{
+ "title": "French",
+ "target_lang": "fr",
+ "source_lang": "es",
+ "has_ipa": false,
+ "deck_size": 20,
+ "attribution": "Hoja «Learning Langs»",
+ "version": 11,
+ "slug": "fr",
+ "card_count": 1612,
+ "deck_count": 83,
+ "chunks": [
+  "chunk-0.json",
+  "chunk-1.json",
+  "chunk-2.json",
+  "chunk-3.json"
+ ]
+}

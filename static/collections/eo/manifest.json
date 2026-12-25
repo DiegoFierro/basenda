@@ -1,0 +1,16 @@
+{
+ "title": "Esperanto",
+ "target_lang": "eo",
+ "source_lang": "es",
+ "has_ipa": false,
+ "deck_size": 20,
+ "attribution": "Hoja «Learning Langs»",
+ "version": 12,
+ "slug": "eo",
+ "card_count": 779,
+ "deck_count": 84,
+ "chunks": [
+  "chunk-0.json",
+  "chunk-1.json"
+ ]
+}

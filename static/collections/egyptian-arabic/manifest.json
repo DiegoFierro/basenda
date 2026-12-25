@@ -1,0 +1,15 @@
+{
+ "title": "Egyptian Arabic",
+ "target_lang": "egyptian-arabic",
+ "source_lang": "es",
+ "has_ipa": false,
+ "deck_size": 20,
+ "attribution": "Hoja «Learning Langs»",
+ "version": 6,
+ "slug": "egyptian-arabic",
+ "card_count": 64,
+ "deck_count": 4,
+ "chunks": [
+  "chunk-0.json"
+ ]
+}

@@ -1,0 +1,71 @@
+{
+  "title": "Saludo y encuentro en la ruka",
+  "level": "A1",
+  "highlightMode": "manual",
+  "paragraphs": [
+    "En este encuentro cotidiano decimos [[mari mari|saludo habitual en mapudungun|mari mari|/maɾi maɾi/]] al llegar y compartimos [[kofke|pan|kofke|/kofke/]] junto al fogón.",
+    "Cuando nos despedimos con afecto decimos [[pewkayal|hasta luego / nos volveremos a ver|pewkayal|/pewkajal/]] antes de retomar el camino."
+  ],
+  "region": "Wallmapu",
+  "vocabulary": [
+    {
+      "word": "mari mari",
+      "meaning": "saludo habitual en mapudungun",
+      "transliteration": "mari mari",
+      "ipa": "/maɾi maɾi/"
+    },
+    {
+      "word": "kofke",
+      "meaning": "pan",
+      "transliteration": "kofke",
+      "ipa": "/kofke/"
+    },
+    {
+      "word": "pewkayal",
+      "meaning": "hasta luego / nos volveremos a ver",
+      "transliteration": "pewkayal",
+      "ipa": "/pewkajal/"
+    }
+  ],
+  "singleQuiz": {
+    "prompt": "¿Qué expresión se utiliza habitualmente al llegar y saludar?",
+    "options": [
+      "mari mari",
+      "pewkayal",
+      "kofke"
+    ],
+    "answer": "mari mari"
+  },
+  "multiQuiz": {
+    "prompt": "Selecciona las palabras que aparecen en la lectura como parte del encuentro:",
+    "options": [
+      "mari mari",
+      "kofke",
+      "mawün"
+    ],
+    "correct": [
+      "mari mari",
+      "kofke"
+    ]
+  },
+  "cloze": [
+    {
+      "sentence": "Al saludar por la mañana en la comunidad decimos ___ con respeto.",
+      "answer": "mari mari",
+      "translation": "Saludo habitual al llegar.",
+      "accepted": [
+        "mari mari",
+        "marimari"
+      ],
+      "transliteration": "mari mari",
+      "ipa": "/maɾi maɾi/"
+    },
+    {
+      "sentence": "Compartimos ___ recién hecho junto al fogón.",
+      "answer": "kofke",
+      "translation": "Pan tradicional.",
+      "transliteration": "kofke",
+      "ipa": "/kofke/"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+ "title": "Rapanui",
+ "target_lang": "rap",
+ "source_lang": "es",
+ "has_ipa": false,
+ "deck_size": 20,
+ "attribution": "Hoja «Learning Langs»",
+ "version": 7,
+ "slug": "rap",
+ "card_count": 111,
+ "deck_count": 6,
+ "chunks": [
+  "chunk-0.json"
+ ]
+}

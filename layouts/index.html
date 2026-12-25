@@ -1,0 +1,14 @@
+{{ define "main" }}
+<div id="app" data-sw="{{ "sw.js" | relURL }}"></div>
+<noscript><p class="noscript">Esta aplicación necesita JavaScript para funcionar. Las páginas de <a href="{{ "ayuda/" | relURL }}">ayuda</a> y <a href="{{ "acerca/" | relURL }}">acerca de</a> se pueden leer sin él.</p></noscript>
+{{ $sb := site.Params.supabase }}
+{{ $url := or (getenv "HUGO_SUPABASE_URL") $sb.url "" }}
+{{ $key := or (getenv "HUGO_SUPABASE_ANON_KEY") $sb.anonKey "" }}
+{{ $on := and (ne $url "") (ne $key "") }}
+{{ $gd := site.Params.gdrive }}
+{{ $gdClientId := or (getenv "HUGO_GDRIVE_CLIENT_ID") $gd.clientId "" }}
+{{ $tgApp := or (getenv "HUGO_TELEGRAM_APP_URL") site.Params.telegram.appUrl "" }}
+{{ $defs := dict "__TG_APP_URL__" ($tgApp | jsonify) "__SYNC__" (cond $on "true" "false") "__SB_URL__" ((cond $on $url "") | jsonify) "__SB_KEY__" ((cond $on $key "") | jsonify) "__GDRIVE_CLIENT_ID__" ($gdClientId | jsonify) }}
+{{ $js := resources.Get "ts/main.ts" | js.Build (dict "minify" true "target" "es2020" "format" "iife" "defines" $defs) | fingerprint }}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+{{ end }}

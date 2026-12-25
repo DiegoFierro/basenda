@@ -1,0 +1,15 @@
+{
+ "title": "Tajik",
+ "target_lang": "tg",
+ "source_lang": "es",
+ "has_ipa": false,
+ "deck_size": 20,
+ "attribution": "Hoja «Learning Langs»",
+ "version": 8,
+ "slug": "tg",
+ "card_count": 108,
+ "deck_count": 52,
+ "chunks": [
+  "chunk-0.json"
+ ]
+}

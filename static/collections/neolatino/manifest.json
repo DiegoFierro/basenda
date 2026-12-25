@@ -1,0 +1,15 @@
+{
+ "title": "Neolatino",
+ "target_lang": "neolatino",
+ "source_lang": "es",
+ "has_ipa": false,
+ "deck_size": 20,
+ "attribution": "Hoja «Learning Langs»",
+ "version": 3,
+ "slug": "neolatino",
+ "card_count": 232,
+ "deck_count": 41,
+ "chunks": [
+  "chunk-0.json"
+ ]
+}

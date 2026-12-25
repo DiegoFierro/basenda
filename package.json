@@ -1,0 +1,29 @@
+{
+  "name": "frasario",
+  "version": "1.0.0",
+  "description": "Cursos de idiomas para hispanohablantes: mazos de 20 tarjetas, quiz, audición y escritura, repaso espaciado. Hugo + TypeScript.",
+  "scripts": {
+    "collections": "python3 tools/generate.py",
+    "collections:sync": "python3 tools/sync_sheet.py",
+    "collections:check": "python3 tools/generate.py --check",
+    "lessons": "python3 tools/lessons_md.py",
+    "dev": "bun tools/dev.mjs",
+    "build": "python3 tools/generate.py && hugo --minify --cleanDestinationDir && bun tools/postbuild.mjs",
+    "typecheck": "bunx tsc -p .",
+    "test": "bun test tests/rls.test.mjs tests/logic.test.ts tests/merge.test.ts tests/cognates.test.ts tests/telegram.test.ts && python3 -W error::ResourceWarning -m unittest tests/test_generate.py",
+    "test:app": "python3 tests/e2e_app.py",
+    "test:sync": "python3 tests/e2e_sync.py",
+    "pack": "python3 tools/pack.py",
+    "build:opt": "python3 tools/generate.py && hugo --minify --cleanDestinationDir && bun tools/postbuild.mjs public --compress",
+    "optimize:report": "python3 tools/optimize_report.py"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.15",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.0"
+  },
+  "private": true
+}

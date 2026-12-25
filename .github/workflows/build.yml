@@ -1,0 +1,49 @@
+name: Build y validación de Frasario
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Configurar Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Instalar Hugo Extended
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: "latest"
+          extended: true
+
+      - name: Instalar dependencias con Bun
+        run: bun install
+
+      - name: Actualizar índice de la wiki y correr pruebas
+        run: |
+          python3 tools/wiki_index.py
+          python3 -W error -m unittest discover -s tests -p "test_*.py" -v
+          bun run typecheck
+
+      - name: Compilar sitio con Hugo y postbuild
+        env:
+          HUGO_SUPABASE_URL: ${{ vars.HUGO_SUPABASE_URL }}
+          HUGO_SUPABASE_ANON_KEY: ${{ vars.HUGO_SUPABASE_ANON_KEY }}
+        run: |
+          hugo --gc --minify
+          bun tools/postbuild.mjs public

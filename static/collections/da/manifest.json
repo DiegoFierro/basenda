@@ -1,0 +1,15 @@
+{
+ "title": "Danish",
+ "target_lang": "da",
+ "source_lang": "es",
+ "has_ipa": false,
+ "deck_size": 20,
+ "attribution": "Hoja «Learning Langs»",
+ "version": 9,
+ "slug": "da",
+ "card_count": 431,
+ "deck_count": 80,
+ "chunks": [
+  "chunk-0.json"
+ ]
+}

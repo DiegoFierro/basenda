@@ -1,0 +1,46 @@
+{
+  "title": "Saludo y encuentro cotidiano",
+  "level": "A1",
+  "highlightMode": "manual",
+  "paragraphs": [
+    "Al llegar a casa de un amigo decimos [[مرحبا|hola|marḥabā|/marħabaː/]] o [[السلام عليكم|la paz sea contigo|as-salāmu ʿalaykum|/as.sa.laː.mu ʕa.laj.kum/]] y compartimos [[خبز|pan|jubz|/xubz/]] y té caliente."
+  ],
+  "vocabulary": [
+    {
+      "word": "مرحبا",
+      "meaning": "hola",
+      "transliteration": "marḥabā",
+      "ipa": "/marħabaː/"
+    },
+    {
+      "word": "السلام عليكم",
+      "meaning": "la paz sea contigo",
+      "transliteration": "as-salāmu ʿalaykum",
+      "ipa": "/as.sa.laː.mu ʕa.laj.kum/"
+    },
+    {
+      "word": "خبز",
+      "meaning": "pan",
+      "transliteration": "jubz",
+      "ipa": "/xubz/"
+    }
+  ],
+  "singleQuiz": {
+    "prompt": "¿Cuál es el saludo más habitual para decir «hola»?",
+    "options": [
+      "مرحبا",
+      "خبز",
+      "شكرا"
+    ],
+    "answer": "مرحبا"
+  },
+  "cloze": [
+    {
+      "sentence": "Al entrar saludamos diciendo ___ con alegría.",
+      "answer": "مرحبا",
+      "translation": "Hola.",
+      "transliteration": "marḥabā",
+      "ipa": "/marħabaː/"
+    }
+  ]
+}

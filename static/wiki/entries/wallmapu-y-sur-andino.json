@@ -1,0 +1,56 @@
+{
+  "slug": "wallmapu-y-sur-andino",
+  "title": "Geografía social del sur y los Andes: territorios y redes de habla",
+  "subtitle": "Movilidad, espacios rurales y urbanos y convivencia lingüística",
+  "category": "territories",
+  "summary": "Cómo la geografía social, las rutas de movilidad y la configuración territorial influyen en el uso cotidiano y la transmisión de lenguas en el sur y los Andes.",
+  "tags": ["geografia-social", "territorio", "movilidad", "contacto-linguistico"],
+  "author": "Diego Esteban Fierro",
+  "collaborators": [
+    { "name": "Equipo Editorial Frasario", "role": "Revisión de estructura y enlaces" }
+  ],
+  "publishedAt": "2026-11-01",
+  "updatedAt": "2026-11-15",
+  "sections": [
+    {
+      "id": "espacio-y-territorio",
+      "heading": "Territorio vivido y redes sociales",
+      "body": [
+        "En geografía social de las lenguas, el territorio no es un mero contenedor físico sino un tejido de relaciones sociales, desplazamientos estacionales, ferias, escuelas y vínculos familiares donde las lenguas se hablan o dejan de hablarse.",
+        "En el ámbito del [[mapuzugun]], los espacios comunitarios y familiares dialogan con ciudades y rutas de tránsito que transforman la frecuencia y el contexto de uso."
+      ]
+    },
+    {
+      "id": "movilidad-y-vitalidad",
+      "heading": "Movilidad y vitalidad lingüística",
+      "body": [
+        "Los procesos de migración interna y urbanización suelen alterar los dominios tradicionales del habla, lo que exige observar con atención la [[vitalidad-y-desplazamiento-linguistico|vitalidad lingüística]] en cada localidad en lugar de asumir uniformidad en todo un territorio."
+      ]
+    }
+  ],
+  "related": {
+    "languages": ["mapuzugun"],
+    "territories": [],
+    "concepts": ["vitalidad-y-desplazamiento-linguistico"]
+  },
+  "recommendedResources": [
+    {
+      "title": "Curso de Mapuzugun en Frasario",
+      "href": "#/c/arn",
+      "kind": "course",
+      "levelOrAudience": "Principiantes · Hispanohablantes",
+      "description": "Mazos de vocabulario y frases con práctica progresiva y repaso espaciado."
+    }
+  ],
+  "references": [
+    { "kind": "book", "authors": "Williams, C. H.", "title": "Language Geography", "year": 2008 },
+    {
+      "kind": "web",
+      "authors": "UNESCO",
+      "title": "Atlas de las lenguas del mundo",
+      "year": 2024,
+      "url": "https://www.unesco.org/es",
+      "accessedAt": "2026-11-15"
+    }
+  ]
+}

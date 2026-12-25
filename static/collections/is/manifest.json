@@ -1,0 +1,15 @@
+{
+ "title": "Icelandic",
+ "target_lang": "is",
+ "source_lang": "es",
+ "has_ipa": false,
+ "deck_size": 20,
+ "attribution": "Hoja «Learning Langs»",
+ "version": 7,
+ "slug": "is",
+ "card_count": 95,
+ "deck_count": 46,
+ "chunks": [
+  "chunk-0.json"
+ ]
+}

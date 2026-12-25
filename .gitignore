@@ -1,0 +1,12 @@
+public/
+resources/
+node_modules/
+.hugo_build.lock
+.env
+.env.*
+!.env.example
+supabase/.temp/
+tests/out/
+*.zip
+__pycache__/
+*.pyc

@@ -1,0 +1,15 @@
+{
+ "title": "Norwegian",
+ "target_lang": "no",
+ "source_lang": "es",
+ "has_ipa": false,
+ "deck_size": 20,
+ "attribution": "Hoja «Learning Langs»",
+ "version": 9,
+ "slug": "no",
+ "card_count": 212,
+ "deck_count": 63,
+ "chunks": [
+  "chunk-0.json"
+ ]
+}

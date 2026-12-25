@@ -1,0 +1,15 @@
+{
+ "title": "Scottish Gaelic",
+ "target_lang": "gd",
+ "source_lang": "es",
+ "has_ipa": false,
+ "deck_size": 20,
+ "attribution": "Hoja «Learning Langs»",
+ "version": 5,
+ "slug": "gd",
+ "card_count": 33,
+ "deck_count": 27,
+ "chunks": [
+  "chunk-0.json"
+ ]
+}

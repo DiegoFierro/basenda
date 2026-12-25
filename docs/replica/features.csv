@@ -1,0 +1,28 @@
+feature,area,priority,clone,notes
+"Un curso por idioma, todos para hispanohablantes",cursos,must,yes,pedido; tools/generate.py + prueba
+Mazos de como máximo 20 tarjetas,cursos,must,yes,"validado en generador (deck_size ≤ 20), en pruebas y en E2E"
+Ruta: cada mazo se completa antes de abrir el siguiente,ruta,must,yes,mazos bloqueados; tampoco se puede saltar por la dirección
+"Estudio por mazo con quiz, audición y escritura",estudio,must,yes,presentación (lotes de 5) → quiz → audición → escritura → repaso final
+Audición requiere voz del dispositivo,estudio,must,partial,sin voz se omite la audición; la voz real no está probada (voz simulada en pruebas)
+Algoritmo de repetición espaciada (SM-2 con tres pruebas),repaso,must,yes,"src/srs.ts; 40 pruebas, con mutaciones"
+Repaso de tarjetas vencidas con prueba adaptativa,repaso,must,yes,elige la prueba más débil de cada tarjeta
+Práctica libre sin tocar el calendario,repaso,should,yes,mazo completado o tarjetas difíciles
+Estadísticas de completitud,estadísticas,must,yes,"mazos, tarjetas aprendidas y dominadas, estados"
+Estadísticas de práctica en el tiempo,estadísticas,must,yes,"días, tiempo, pruebas/día, aprendidas acumuladas, previsión, constancia"
+"Sin puntajes, XP, niveles ni ligas",estadísticas,must,yes,comprobado en E2E
+"Anki: SM-2, explorador de tarjetas, suspender, deshacer, atajos, previsión y constancia",features,should,yes,
+"Memrise: lotes de presentación + pruebas, mezcla de tipos de prueba, notas («mems»), tarjetas difíciles, audio",features,should,yes,
+"Lingvist: escritura como prueba principal, tolerancia a acentos, selección adaptativa, ruta y avance como porcentaje",features,should,yes,
+Modo concentración en sesiones,ux,should,yes,oculta paneles; barra de avance; sesión reanudable
+"Atajos de teclado completos, paleta Ctrl+K y ayuda (?)",ux,should,yes,"1–4, Enter, Espacio, H, N, U, S, Esc, g+letra, /"
+Modo oscuro,ux,must,yes,
+Funciona sin conexión (PWA),plataforma,must,yes,
+Sitio estático con Hugo,plataforma,must,yes,
+Hoja «Learning Langs» completa,datos,must,partial,solo se pudo ver una parte; el importador está probado con un ejemplo y con casos de borde; falta cargar la hoja real
+Nivel (Level) de la hoja,datos,could,partial,se guarda pero la ruta no lo usa (los niveles aún no están ajustados)
+Cuenta y sincronización entre dispositivos,cuenta,should,partial,probada con Supabase simulado y reglas en Postgres real; sin probar contra un proyecto real
+Eliminar cuenta y datos,cuenta,must,partial,cascada probada; la Edge Function no se ha ejecutado
+Política de privacidad,legal,must,no,pendiente: debe redactarla quien publica la app
+Mazos propios creados por el usuario,datos,could,no,retirado en esta versión (no estaba en el pedido)
+Tokenizador / orden de palabras (modo ordenar),estudio,skip,n/a,"reemplazado por quiz, audición y escritura"
+"Puntos, rachas con recompensa, ligas",skip,skip,n/a,excluido por pedido

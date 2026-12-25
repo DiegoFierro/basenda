@@ -1,0 +1,15 @@
+{
+ "title": "Macedonian",
+ "target_lang": "mk",
+ "source_lang": "es",
+ "has_ipa": false,
+ "deck_size": 20,
+ "attribution": "Hoja «Learning Langs»",
+ "version": 7,
+ "slug": "mk",
+ "card_count": 129,
+ "deck_count": 56,
+ "chunks": [
+  "chunk-0.json"
+ ]
+}

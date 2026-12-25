@@ -1,0 +1,27 @@
+baseURL = "/"
+relativeURLs = false
+locale = "es"
+defaultContentLanguage = "es"
+title = "Basenda"
+disableKinds = ["taxonomy", "term", "RSS", "sitemap"]
+
+[params]
+  description = "Aprende idiomas a tu ritmo con mazos de 20 tarjetas, lecciones culturales, podcast y repaso espaciado. Incluso sin conexión."
+  themeColor = "#C85A28"
+
+# Sincronización (opcional). Déjalas vacías para compilar sin cuentas.
+# Mejor: define HUGO_SUPABASE_URL y HUGO_SUPABASE_ANON_KEY en el entorno (ver .env.example).
+# La clave debe ser la PÚBLICA (anon / publishable). Nunca pongas aquí la service_role.
+[params.supabase]
+  url = ""
+  anonKey = ""
+
+# Respaldo privado en Google Drive por perfil (opcional).
+# Define HUGO_GDRIVE_CLIENT_ID o completa clientId con un ID de cliente OAuth 2.0 web (scope drive.file).
+[params.gdrive]
+  clientId = ""
+
+# Mini App de Telegram (opcional): enlace de tu Mini App en BotFather, p. ej. https://t.me/MiBot/app
+# Permite compartir cursos con enlace directo (?startapp=c_fr). Mejor: HUGO_TELEGRAM_APP_URL en el entorno.
+[params.telegram]
+  appUrl = ""

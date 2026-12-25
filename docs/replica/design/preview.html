@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema de diseño: vista previa</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Source+Serif+4:wght@500;600&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .5 1.5 1 2 2 2 0-3-1-5 1-8z"/></symbol>
+</svg>
+
+<div class="shell">
+  <aside class="pane-list" aria-label="Colecciones">
+    <div style="display:flex;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-4)">
+      <h2 style="margin:0;font-size:var(--fs-lg);flex:1">Colecciones</h2>
+      <button class="iconbtn" id="theme" aria-label="Cambiar tema"><svg width="22" height="22"><use href="#i-moon"/></svg></button>
+    </div>
+    <div class="seg" role="tablist" style="margin-bottom:var(--sp-3)">
+      <button role="tab" aria-selected="true">Mías</button><button role="tab" aria-selected="false">Explorar</button>
+    </div>
+    <a class="deck" href="#" aria-current="page"><span class="ico"><svg width="22" height="22"><use href="#i-book"/></svg></span>
+      <span class="body"><div class="title">Francés para hispanohablantes</div><div class="sub">1.240 de 10.000 frases</div><div class="progress"><i style="width:12%"></i></div></span>
+      <span class="badge">12<span class="sr-only"> por repetir</span></span></a>
+    <a class="deck" href="#"><span class="ico"><svg width="22" height="22"><use href="#i-book"/></svg></span>
+      <span class="body"><div class="title">Italiano para hispanohablantes</div><div class="sub">380 de 10.000 frases</div><div class="progress"><i style="width:4%"></i></div></span>
+      <span class="badge">3<span class="sr-only"> por repetir</span></span></a>
+    <a class="deck" href="#"><span class="ico"><svg width="22" height="22"><use href="#i-book"/></svg></span>
+      <span class="body"><div class="title">Mazo propio: viajes</div><div class="sub">Personalizado · 60 frases</div><div class="progress"><i style="width:55%"></i></div></span></a>
+  </aside>
+
+  <main class="pane-main">
+    <header class="header"><h1>Francés para hispanohablantes</h1>
+      <button class="iconbtn" aria-label="Leer en voz alta"><svg width="22" height="22"><use href="#i-volume"/></svg></button></header>
+    <div class="content">
+      <div class="thread" role="log" aria-live="polite">
+        <div class="bubble sys">Hoy · 8 de 20 frases</div>
+        <div class="bubble in"><div class="muted" style="font-size:var(--fs-xs)">Traduce al francés</div><div style="margin-top:var(--sp-1)">Mis plantas producen muchas flores.</div></div>
+        <div class="bubble out">Mes plantes produisent beaucoup de fleurs.</div>
+        <div class="bubble in ok"><div class="big">Mes plantes produisent beaucoup de fleurs.</div><div class="meta">✓ Correcto · siguiente en 3 días</div></div>
+        <div class="bubble in"><div class="muted" style="font-size:var(--fs-xs)">Ordena las palabras</div><div style="margin-top:var(--sp-1)">El gato está sentado en una rama.</div></div>
+        <div class="bubble out bad">Le chat assis est sur une branche</div>
+        <div class="bubble in bad"><div class="big">Le chat est assis sur une branche.</div><div class="meta">✕ Marcada para repetir</div></div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:var(--sp-3)">
+        <div class="answer" aria-label="Tu respuesta"><button class="chip">Le</button><button class="chip">chat</button></div>
+        <div class="bank"><button class="chip" disabled>Le</button><button class="chip" disabled>chat</button><button class="chip">est</button><button class="chip">assis</button><button class="chip">sur</button><button class="chip">une</button><button class="chip">branche</button></div>
+        <div style="display:flex;gap:var(--sp-2)"><button class="btn btn-primary lg">Comprobar</button><button class="btn btn-secondary lg">Omitir</button><button class="btn btn-ghost lg">Anotar palabra</button></div>
+      </div>
+
+      <div class="card"><div class="field"><label for="ans">Respuesta escrita</label>
+        <input id="ans" class="input" lang="fr" value="Le chat est assis"><span class="muted" style="font-size:var(--fs-xs)">Enter para comprobar</span></div></div>
+
+      <div class="stats">
+        <div class="stat"><b>29</b><span>Por practicar</span></div>
+        <div class="stat"><b>68</b><span>Mejor racha</span></div>
+        <div class="stat"><b>97%</b><span>Aciertos</span></div>
+        <div class="stat" style="display:flex;gap:var(--sp-3);align-items:center"><div class="ring" style="--p:40"><span>8/20</span></div><span>Meta de hoy</span></div>
+      </div>
+
+      <div class="card">
+        <div class="seg" role="tablist"><button role="tab" aria-selected="true">Aprendidas</button><button role="tab" aria-selected="false">Silenciadas</button></div>
+        <div class="word"><div class="w">perro <button class="iconbtn" aria-label="Escuchar perro" style="width:32px;height:32px;vertical-align:middle"><svg width="18" height="18"><use href="#i-volume"/></svg></button></div><div>perro</div><div class="muted" style="font-size:var(--fs-sm)">Traducción propia del mazo</div><div class="m">Visto hace 5 min · 1 práctica</div></div>
+        <div class="word"><div class="w">conejo</div><div class="serif" style="font-size:var(--fs-sm)">El conejo es un animal pequeño.</div><div class="m">Visto hace 33 min · 1 práctica</div></div>
+      </div>
+
+      <div class="card"><b>Actividad</b><div class="heat" style="margin-top:var(--sp-2)" aria-hidden="true"></div>
+        <span class="sr-only">Actividad de las últimas 12 semanas</span></div>
+    </div>
+    <nav class="tabbar" aria-label="Principal"><a href="#" aria-current="page">Colecciones</a><a href="#">Aprender</a><a href="#">Palabras</a><a href="#">Perfil</a></nav>
+  </main>
+
+  <aside class="pane-info" aria-label="Detalles">
+    <h2 style="margin:0 0 var(--sp-3);font-size:var(--fs-lg)">Detalles</h2>
+    <div class="stats" style="grid-template-columns:1fr"><div class="stat"><b>12</b><span>Por repetir (límite 20)</span></div><div class="stat"><b>7 <svg width="22" height="22" style="vertical-align:-3px;color:var(--c-warning)"><use href="#i-flame"/></svg></b><span>Días de racha</span></div></div>
+    <p class="muted" style="font-size:var(--fs-xs)">Frases de Tatoeba (CC-BY 2.0). Ver autores.</p>
+  </aside>
+</div>
+<script>
+(function(){
+  var h=document.querySelector('.heat'),l=['','l1','l2','l3'];
+  for(var i=0;i<84;i++){var e=document.createElement('i');e.className=l[(i*7+(i%5)*3)%4===0?3:(i%3)];h.appendChild(e)}
+  var r=document.documentElement;
+  try{var s=localStorage.getItem('theme');if(s)r.dataset.theme=s}catch(e){}
+  document.getElementById('theme').addEventListener('click',function(){
+    var dark=(r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches);
+    r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}
+  });
+})();
+</script>
+</body>
+</html>

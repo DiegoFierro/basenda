@@ -1,0 +1,15 @@
+{
+ "title": "Hawaiian",
+ "target_lang": "haw",
+ "source_lang": "es",
+ "has_ipa": false,
+ "deck_size": 20,
+ "attribution": "Hoja «Learning Langs»",
+ "version": 9,
+ "slug": "haw",
+ "card_count": 137,
+ "deck_count": 60,
+ "chunks": [
+  "chunk-0.json"
+ ]
+}

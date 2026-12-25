@@ -1,0 +1,26 @@
+[
+  {
+    "slug": "episodio-01-paisajes-sonoros",
+    "title": "Episodio 1 · Paisajes sonoros y transmisión oral",
+    "subtitle": "Cómo las lenguas se escuchan en la vida cotidiana",
+    "series": "Voces y Territorios",
+    "episodeNumber": 1,
+    "language": "Español / Multilingüe",
+    "durationSec": 420,
+    "publishedAt": "2026-12-03",
+    "summary": "Un recorrido por la oralidad, el ritmo del habla y la escucha activa como puerta de entrada a cualquier lengua.",
+    "audioUrl": ""
+  },
+  {
+    "slug": "episodio-02-ecos-y-traducciones",
+    "title": "Episodio 2 · Ecos, variantes y traducción viva",
+    "subtitle": "Entre la norma escrita y el uso real en comunidad",
+    "series": "Voces y Territorios",
+    "episodeNumber": 2,
+    "language": "Español / Multilingüe",
+    "durationSec": 540,
+    "publishedAt": "2026-12-03",
+    "summary": "Conversación sobre variantes regionales, préstamos y matices que no caben en una sola ficha o definición breve.",
+    "audioUrl": ""
+  }
+]

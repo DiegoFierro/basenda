@@ -1,0 +1,56 @@
+{
+  "slug": "mapuzugun",
+  "title": "Mapuzugun (arn)",
+  "subtitle": "Lengua del Wallmapu, grafemario azumchefe y práctica cotidiana",
+  "category": "languages",
+  "summary": "Panorama general del mapuzugun, su relación con el territorio y la comunidad hablante, las convenciones ortográficas como azumchefe y su estudio con tarjetas y repetición espaciada.",
+  "tags": ["mapuzugun", "arn", "azumchefe", "lenguas-indigenas"],
+  "author": "Diego Esteban Fierro",
+  "collaborators": [
+    { "name": "Notas de campo y estudio", "role": "Compilación léxica y referencia" }
+  ],
+  "publishedAt": "2026-11-05",
+  "updatedAt": "2026-11-18",
+  "sections": [
+    {
+      "id": "panorama-y-territorio",
+      "heading": "Panorama y presencia territorial",
+      "body": [
+        "El mapuzugun (código ISO 639-3: arn) es la lengua del pueblo mapuche, presente en distintas zonas de [[wallmapu-y-sur-andino|los territorios del sur y los Andes]] tanto en comunidades como en contextos urbanos.",
+        "Su uso cotidiano depende en gran medida de los espacios donde se sostienen conversaciones reales, el acompañamiento familiar y las iniciativas de revitalización, aspectos estrechamente ligados a la [[vitalidad-y-desplazamiento-linguistico]]."
+      ]
+    },
+    {
+      "id": "escritura-y-estudio",
+      "heading": "Escritura y estudio práctico",
+      "body": [
+        "Al trabajar textos y vocabulario en mapuzugun, resulta clave mantener criterios ortográficos claros —como el grafemario azumchefe como referencia principal— y combinar la comprensión con la escucha y la escritura activa."
+      ]
+    }
+  ],
+  "related": {
+    "languages": [],
+    "territories": ["wallmapu-y-sur-andino"],
+    "concepts": ["vitalidad-y-desplazamiento-linguistico"]
+  },
+  "recommendedResources": [
+    {
+      "title": "Ruta interactiva de Mapuzugun",
+      "href": "#/c/arn",
+      "kind": "course",
+      "levelOrAudience": "Todos los niveles iniciales",
+      "description": "Practica mazos de 20 tarjetas, audición, escritura y repaso espaciado."
+    }
+  ],
+  "references": [
+    { "kind": "book", "authors": "Zúñiga, F.", "title": "Mapudungun. El habla mapuche", "year": 2006 },
+    {
+      "kind": "web",
+      "authors": "Ethnologue",
+      "title": "Mapudungun (ISO 639-3: arn)",
+      "year": 2025,
+      "url": "https://www.ethnologue.com/language/arn/",
+      "accessedAt": "2026-11-18"
+    }
+  ]
+}

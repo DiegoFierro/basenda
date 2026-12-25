@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#F6F3EC"/>
+  <!-- Orejas de Basenji (erguidas, triangulares y ligeramente inclinadas hacia afuera) -->
+  <path d="M166 206 L124 72 C120 58 136 50 148 58 L226 126 Z" fill="#C85A28" stroke="#3A2318" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M346 206 L388 72 C392 58 376 50 364 58 L286 126 Z" fill="#C85A28" stroke="#3A2318" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M174 186 L142 86 L206 140 Z" fill="#E88A55"/>
+  <path d="M338 186 L370 86 L306 140 Z" fill="#E88A55"/>
+  <!-- Cráneo y hocico canino -->
+  <path d="M168 196 C168 136 208 116 256 116 C304 116 344 136 344 196 C344 234 324 256 304 268 L302 308 C301 324 282 334 256 334 C230 334 211 324 210 308 L208 268 C188 256 168 234 168 196 Z" fill="#C85A28" stroke="#3A2318" stroke-width="14" stroke-linejoin="round"/>
+  <!-- Arrugas características de la frente del Basenji -->
+  <path d="M216 144 Q236 154 252 146" fill="none" stroke="#3A2318" stroke-width="6" stroke-linecap="round" opacity="0.65"/>
+  <path d="M296 144 Q276 154 260 146" fill="none" stroke="#3A2318" stroke-width="6" stroke-linecap="round" opacity="0.65"/>
+  <!-- Lista blanca en la frente y hocico canino -->
+  <path d="M256 138 C262 138 265 184 274 214 C288 232 296 256 294 288 C292 312 276 324 256 324 C236 324 220 312 218 288 C216 256 224 232 238 214 C247 184 250 138 256 138 Z" fill="#FBF9F5"/>
+  <!-- Ojos caninos -->
+  <ellipse cx="212" cy="198" rx="13" ry="10" fill="#3A2318"/>
+  <circle cx="208" cy="195" r="3.5" fill="#FBF9F5"/>
+  <ellipse cx="300" cy="198" rx="13" ry="10" fill="#3A2318"/>
+  <circle cx="296" cy="195" r="3.5" fill="#FBF9F5"/>
+  <!-- Trufa canina y belfos -->
+  <path d="M236 258 C236 248 276 248 276 258 C276 270 264 278 256 278 C248 278 236 270 236 258 Z" fill="#3A2318"/>
+  <path d="M256 278 L256 294" stroke="#3A2318" stroke-width="8" stroke-linecap="round"/>
+  <path d="M226 292 C236 306 250 305 256 294 C262 305 276 306 286 292" fill="none" stroke="#3A2318" stroke-width="8" stroke-linecap="round"/>
+  <!-- Collar celeste y chapa B -->
+  <path d="M196 336 Q256 358 316 336 L322 362 Q256 386 190 362 Z" fill="#A5C4D4" stroke="#3A2318" stroke-width="12" stroke-linejoin="round"/>
+  <circle cx="256" cy="402" r="36" fill="#A5C4D4" stroke="#3A2318" stroke-width="12"/>
+  <text x="256" y="416" text-anchor="middle" font-family="Manrope, system-ui, sans-serif" font-weight="800" font-size="42" fill="#3A2318">B</text>
+</svg>

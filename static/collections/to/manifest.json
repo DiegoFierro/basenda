@@ -1,0 +1,15 @@
+{
+ "title": "Tongan",
+ "target_lang": "to",
+ "source_lang": "es",
+ "has_ipa": false,
+ "deck_size": 20,
+ "attribution": "Hoja «Learning Langs»",
+ "version": 9,
+ "slug": "to",
+ "card_count": 174,
+ "deck_count": 9,
+ "chunks": [
+  "chunk-0.json"
+ ]
+}

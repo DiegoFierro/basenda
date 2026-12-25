@@ -1,0 +1,15 @@
+{
+ "title": "Pasifika",
+ "target_lang": "pasifika",
+ "source_lang": "es",
+ "has_ipa": false,
+ "deck_size": 20,
+ "attribution": "Hoja «Learning Langs»",
+ "version": 4,
+ "slug": "pasifika",
+ "card_count": 77,
+ "deck_count": 4,
+ "chunks": [
+  "chunk-0.json"
+ ]
+}

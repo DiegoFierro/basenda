@@ -1,0 +1,56 @@
+{
+  "slug": "vitalidad-y-desplazamiento-linguistico",
+  "title": "Vitalidad lingüística y desplazamiento",
+  "subtitle": "Transmisión intergeneracional, dominios de uso y ecología de las lenguas",
+  "category": "concepts",
+  "summary": "Conceptos clave para analizar cuándo una lengua se mantiene viva en el hogar y la comunidad o retrocede en espacios públicos, escolares y digitales.",
+  "tags": ["vitalidad", "sociolinguistica", "transmision", "dominios-de-uso"],
+  "author": "Diego Esteban Fierro",
+  "collaborators": [
+    { "name": "Curaduría de conceptos", "role": "Síntesis terminológica" }
+  ],
+  "publishedAt": "2026-11-10",
+  "updatedAt": "2026-11-20",
+  "sections": [
+    {
+      "id": "dominios-de-uso",
+      "heading": "Dominios de uso y transmisión",
+      "body": [
+        "La vitalidad de una lengua se evalúa observando dónde se habla de forma natural —la familia, el trabajo, las celebraciones, la escuela o los medios— y si las generaciones más jóvenes la adquieren y la usan.",
+        "Cuando una lengua deja de transmitirse en el hogar o queda relegada a ciertos ámbitos, se habla de desplazamiento lingüístico, un fenómeno que conviene analizar junto con el territorio en [[wallmapu-y-sur-andino]] y en casos concretos como el [[mapuzugun]]."
+      ]
+    },
+    {
+      "id": "mantenimiento-y-practica",
+      "heading": "Práctica cotidiana y espacios de uso",
+      "body": [
+        "Además de las políticas lingüísticas y el trabajo comunitario, contar con materiales accesibles y espacios de uso frecuente ayuda a sostener el contacto activo con la lengua."
+      ]
+    }
+  ],
+  "related": {
+    "languages": ["mapuzugun"],
+    "territories": ["wallmapu-y-sur-andino"],
+    "concepts": []
+  },
+  "recommendedResources": [
+    {
+      "title": "Explorar curso de Mapuzugun",
+      "href": "#/c/arn",
+      "kind": "course",
+      "levelOrAudience": "Estudio guiado",
+      "description": "Aplica vocabulario y expresiones en mazos estructurados."
+    }
+  ],
+  "references": [
+    { "kind": "article", "authors": "Fishman, J. A.", "title": "Reversing Language Shift", "year": 1991 },
+    {
+      "kind": "web",
+      "authors": "UNESCO",
+      "title": "Vitalidad y peligro de extinción de las lenguas",
+      "year": 2024,
+      "url": "https://www.unesco.org/es",
+      "accessedAt": "2026-11-20"
+    }
+  ]
+}

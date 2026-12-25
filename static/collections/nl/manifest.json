@@ -1,0 +1,16 @@
+{
+ "title": "Dutch",
+ "target_lang": "nl",
+ "source_lang": "es",
+ "has_ipa": false,
+ "deck_size": 20,
+ "attribution": "Hoja «Learning Langs»",
+ "version": 9,
+ "slug": "nl",
+ "card_count": 831,
+ "deck_count": 85,
+ "chunks": [
+  "chunk-0.json",
+  "chunk-1.json"
+ ]
+}

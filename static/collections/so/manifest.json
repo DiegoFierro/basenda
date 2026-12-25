@@ -1,0 +1,15 @@
+{
+ "title": "Somali",
+ "target_lang": "so",
+ "source_lang": "es",
+ "has_ipa": false,
+ "deck_size": 20,
+ "attribution": "Hoja «Learning Langs»",
+ "version": 7,
+ "slug": "so",
+ "card_count": 70,
+ "deck_count": 23,
+ "chunks": [
+  "chunk-0.json"
+ ]
+}
