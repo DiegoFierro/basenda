@@ -84,8 +84,8 @@ export function accountCard(): HTMLElement {
     const statusEl = h("p", { class: "muted", role: "status", id: "sync-status", style: "margin:0" });
     const paint = () => { const st = sync.getStatus(); statusEl.textContent = st.kind === "syncing" ? "Sincronizando…" : st.kind === "error" ? `Error: ${st.message ?? "no se pudo sincronizar"}` : st.at ? `Última sincronización: ${relTime(st.at)}` : "Aún no se ha sincronizado."; };
     paint();
-    const onStatus = () => { if (!document.body.contains(card)) { window.removeEventListener("frasario:sync-status", onStatus); return; } paint(); };
-    window.addEventListener("frasario:sync-status", onStatus);
+    const onStatus = () => { if (!document.body.contains(card)) { window.removeEventListener("basenda:sync-status", onStatus); return; } paint(); };
+    window.addEventListener("basenda:sync-status", onStatus);
 
     const confirmInput = h("input", { class: "input", id: "acc-del", type: "text", autocomplete: "off", placeholder: "ELIMINAR" });
     card.append(
@@ -103,12 +103,12 @@ export function accountCard(): HTMLElement {
   }
 
   const onAuth = (e: Event) => {
-    if (!document.body.contains(card)) { window.removeEventListener("frasario:auth", onAuth); return; }
+    if (!document.body.contains(card)) { window.removeEventListener("basenda:auth", onAuth); return; }
     const ev = (e as CustomEvent).detail?.event;
     if (ev === "PASSWORD_RECOVERY") mode = "recovery";
     void draw();
   };
-  window.addEventListener("frasario:auth", onAuth);
+  window.addEventListener("basenda:auth", onAuth);
   void draw();
   return card;
 }

@@ -1,9 +1,9 @@
 /* Almacenamiento local: catálogo compartido + progreso aislado por perfil en IndexedDB (con respaldo en memoria). */
 import { DEFAULT_PROFILE_ID, getActiveProfileId } from "./profiles";
 
-const SHARED_DB_NAME = "frasario_shared";
-const PROFILE_DB_PREFIX = "frasario_profile_";
-const LEGACY_DB_NAME = "frasario";
+const SHARED_DB_NAME = "basenda_shared";
+const PROFILE_DB_PREFIX = "basenda_profile_";
+const LEGACY_DB_NAME = "basenda";
 
 const PROFILE_STORES: Record<string, { keyPath: string; index?: string }> = {
   srs: { keyPath: "id", index: "slug" },

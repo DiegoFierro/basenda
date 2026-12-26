@@ -1,5 +1,5 @@
 {
-  "name": "frasario",
+  "name": "basenda",
   "version": "1.0.0",
   "description": "Cursos de idiomas para hispanohablantes: mazos de 20 tarjetas, quiz, audición y escritura, repaso espaciado. Hugo + TypeScript.",
   "scripts": {

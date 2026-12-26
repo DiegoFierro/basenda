@@ -20,9 +20,9 @@ export interface LocalProfile {
   updatedAt: number;
 }
 
-const PROFILES_KEY = "frasario:profiles:v1";
-const SESSION_ACTIVE_KEY = "frasario:session_active_profile:v1";
-const UNLOCKED_SESSION_KEY = "frasario:unlocked_profiles:v1";
+const PROFILES_KEY = "basenda:profiles:v1";
+const SESSION_ACTIVE_KEY = "basenda:session_active_profile:v1";
+const UNLOCKED_SESSION_KEY = "basenda:unlocked_profiles:v1";
 
 export const DEFAULT_PROFILE_ID = "default";
 export const PROFILE_COLORS = ["#3d57d6", "#16805c", "#b45309", "#7c3aed", "#be123c", "#0f766e"];

@@ -333,7 +333,7 @@ export async function getSettings(): Promise<Settings> {
 }
 export async function saveSettings(s: Settings) {
   await (await db()).put("kv", { key: "settings", value: s, updated_at: Date.now() });
-  try { s.theme === "system" ? localStorage.removeItem("frasario:theme") : localStorage.setItem("frasario:theme", s.theme); } catch { /* sin almacenamiento */ }
+  try { s.theme === "system" ? localStorage.removeItem("basenda:theme") : localStorage.setItem("basenda:theme", s.theme); } catch { /* sin almacenamiento */ }
   app.dirty(); scheduleDriveAutoBackup();
 }
 
@@ -372,7 +372,7 @@ export async function exportBackup(): Promise<string> {
     d.all<CourseMeta>("courses"),
   ]);
   const out: Record<string, unknown> = {
-    app: "frasario",
+    app: "basenda",
     version: 2,
     at: new Date().toISOString(),
     srs,
@@ -386,7 +386,7 @@ export async function exportBackup(): Promise<string> {
 }
 export async function importBackup(text: string): Promise<void> {
   const o = JSON.parse(text);
-  if (o?.app !== "frasario" || o.version !== 2) throw new Error("Archivo no válido");
+  if (o?.app !== "basenda" || o.version !== 2) throw new Error("Archivo no válido");
   const d = await db();
   await Promise.all([
     ...(["srs", "decks", "notes", "activity"].map((s) => (o[s]?.length ? d.putMany(s, o[s]) : Promise.resolve()))),

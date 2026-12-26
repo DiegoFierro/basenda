@@ -1,7 +1,7 @@
 // Elimina la cuenta de quien hace la llamada. Corre en el servidor de Supabase (Edge Function, Deno).
 // Despliegue: supabase functions deploy delete-account   (ver replica/backend.md)
 // Variables: SUPABASE_URL, SUPABASE_ANON_KEY y SUPABASE_SERVICE_ROLE_KEY las inyecta Supabase.
-// ALLOWED_ORIGIN: origen exacto de tu sitio, p. ej. https://frasario.example  (supabase secrets set ALLOWED_ORIGIN=...)
+// ALLOWED_ORIGIN: origen exacto de tu sitio, p. ej. https://basenda.example  (supabase secrets set ALLOWED_ORIGIN=...)
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const origin = Deno.env.get("ALLOWED_ORIGIN") ?? "";

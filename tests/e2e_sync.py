@@ -103,7 +103,7 @@ def load(slug):
     for ch in m["chunks"]: out += json.load(open(os.path.join(PUB, "collections", slug, ch), encoding="utf-8"))
     return out
 FR = load("fr"); BY_SRC = {", ".join(c["s"][:2]): c for c in FR}
-INIT = "window.__ok=0; window.addEventListener('frasario:sync-status', e => { if (e.detail.kind==='ok') window.__ok++; });"
+INIT = "window.__ok=0; window.addEventListener('basenda:sync-status', e => { if (e.detail.kind==='ok') window.__ok++; });"
 
 def device(browser):
     ctx = browser.new_context(viewport={"width": 1440, "height": 900}, locale="es-AR"); ctx.route(FAKE + "/**", handler); ctx.add_init_script(INIT)
@@ -124,9 +124,9 @@ def sync_now(pg):
         pg.goto(BASE + "#/ajustes"); pg.wait_for_selector("text=Sesión iniciada como")
     n0 = oks(pg); pg.get_by_role("button", name="Sincronizar ahora").click(); wait_sync(pg, n0)
 def idb(pg, store):
-    return pg.evaluate("(s) => new Promise(r => { const q = indexedDB.open('frasario'); q.onsuccess = () => { const t = q.result.transaction(s).objectStore(s).getAll(); t.onsuccess = () => r(t.result); }; })", store)
+    return pg.evaluate("(s) => new Promise(r => { const q = indexedDB.open('basenda'); q.onsuccess = () => { const t = q.result.transaction(s).objectStore(s).getAll(); t.onsuccess = () => r(t.result); }; })", store)
 def idb_put(pg, store, rows):
-    pg.evaluate("([s, rows]) => new Promise(r => { const q = indexedDB.open('frasario'); q.onsuccess = () => { const tx = q.result.transaction(s, 'readwrite'); rows.forEach(x => tx.objectStore(s).put(x)); tx.oncomplete = () => r(); }; })", [store, rows])
+    pg.evaluate("([s, rows]) => new Promise(r => { const q = indexedDB.open('basenda'); q.onsuccess = () => { const tx = q.result.transaction(s, 'readwrite'); rows.forEach(x => tx.objectStore(s).put(x)); tx.oncomplete = () => r(); }; })", [store, rows])
 def download_fr(pg):
     pg.goto(BASE); pg.wait_for_selector(".deck"); pg.get_by_role("button", name=re.compile("Descargar curso de Francés")).click(); pg.wait_for_url(re.compile("#/c/fr$")); pg.wait_for_selector(".path")
 def list_sub(pg): return pg.locator(".pane-list .deck .sub").first.inner_text()

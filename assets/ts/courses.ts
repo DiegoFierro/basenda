@@ -6,6 +6,8 @@ import {
   getDecks,
   getSrs,
   listCourses,
+  removeCourse,
+  resetCourse,
 } from "./store";
 import { h, icon, norm, plural, toast } from "./ui";
 import { isDue } from "./srs";
@@ -14,7 +16,7 @@ import { isUserSignedIn } from "./gdrive";
 import { loadWikiIndex, sortWikiByUpdatedDesc } from "./wiki-store";
 import { WIKI_CATEGORY_LABELS } from "./wiki-types";
 import { basenjiLogoSvg, langFlag } from "./flags";
-import { promptDialog } from "./dialogs";
+import { confirmDialog, promptDialog } from "./dialogs";
 
 
 const CUSTOM_FLAGS_KEY = "basenda:custom_flags:v1";
@@ -86,7 +88,7 @@ export async function renderList(host: HTMLElement, current?: string) {
       type: "button",
       "aria-label": "Cerrar cursos",
       title: "Cerrar",
-      onClick: () => window.dispatchEvent(new CustomEvent("frasario:close-drawer")),
+      onClick: () => window.dispatchEvent(new CustomEvent("basenda:close-drawer")),
     }, icon("x", 20))
   );
 
@@ -96,12 +98,7 @@ export async function renderList(host: HTMLElement, current?: string) {
     body.append(
       h("div", { class: "empty" },
         h("strong", null, "Sin sesión iniciada"),
-        h("span", null, "Inicia sesión en una cuenta para ver tus cursos personales o elige uno desde Store."),
-        h("button", {
-          class: "btn btn-primary",
-          type: "button",
-          onClick: () => window.dispatchEvent(new CustomEvent("frasario:open-profiles")),
-        }, "Iniciar sesión")
+        h("span", null, "Usa el botón de arriba para iniciar sesión en una cuenta o explora los cursos desde Store.")
       )
     );
     host.replaceChildren(head, body);
@@ -144,24 +141,78 @@ export async function renderList(host: HTMLElement, current?: string) {
       for (const { c, s } of matches) {
         const outdated = c.latest !== undefined && c.latest > c.version;
         const flagVal = getCourseFlag(c.slug, c.target_lang);
-        const editFlagBtn = h("button", {
+        const moreBtn = h("button", {
           type: "button",
-          class: "iconbtn deck-flagedit",
-          title: `Cambiar bandera de ${courseName(c)}`,
-          "aria-label": `Cambiar bandera de ${courseName(c)}`,
-          onClick: async (ev: Event) => {
+          class: "iconbtn course-more-btn",
+          title: `Opciones de ${courseName(c)}`,
+          "aria-label": `Opciones de ${courseName(c)}`,
+          onClick: (ev: MouseEvent) => {
             ev.preventDefault();
             ev.stopPropagation();
-            const next = await promptDialog(
-              `Emoji o texto de bandera para ${courseName(c)} (deja vacío para restaurar la original):`,
-              { value: flagVal, maxLength: 16, ok: "Guardar" }
+            document.querySelectorAll(".course-menu").forEach((m) => m.remove());
+            const rect = (ev.currentTarget as HTMLElement).getBoundingClientRect();
+            const menu = h("div", { class: "course-menu", role: "menu" },
+              h("button", {
+                type: "button",
+                class: "course-menu-item",
+                role: "menuitem",
+                onClick: () => { menu.remove(); go(`#/estadisticas`); },
+              }, icon("chart", 15), h("span", null, "Ver estadísticas")),
+              h("button", {
+                type: "button",
+                class: "course-menu-item",
+                role: "menuitem",
+                onClick: async () => {
+                  menu.remove();
+                  const next = await promptDialog(
+                    `Emoji o texto de bandera para ${courseName(c)} (deja vacío para restaurar la original):`,
+                    { value: flagVal, maxLength: 16, ok: "Guardar" }
+                  );
+                  if (next === null) return;
+                  saveCustomFlag(c.slug, next);
+                  toast(next.trim() ? `Bandera actualizada para ${courseName(c)}` : `Bandera restaurada para ${courseName(c)}`);
+                  void renderList(host, current);
+                },
+              }, icon("settings", 15), h("span", null, "Cambiar bandera")),
+              h("div", { class: "course-menu-sep" }),
+              h("button", {
+                type: "button",
+                class: "course-menu-item",
+                role: "menuitem",
+                onClick: async () => {
+                  menu.remove();
+                  const ok = await confirmDialog(`¿Resetear todo el progreso de ${courseName(c)}?`, { ok: "Resetear", danger: true });
+                  if (!ok) return;
+                  await resetCourse(c.slug);
+                  toast(`Progreso de ${courseName(c)} reseteado`);
+                  await renderList(host, current);
+                  app.rerender();
+                },
+              }, icon("refresh", 15), h("span", null, "Resetear progreso")),
+              h("button", {
+                type: "button",
+                class: "course-menu-item is-danger",
+                role: "menuitem",
+                onClick: async () => {
+                  menu.remove();
+                  const ok = await confirmDialog(`¿Eliminar ${courseName(c)} de tu dispositivo?`, { ok: "Eliminar", danger: true });
+                  if (!ok) return;
+                  await removeCourse(c.slug);
+                  toast(`Curso ${courseName(c)} eliminado`);
+                  await renderList(host, current);
+                  app.rerender();
+                },
+              }, icon("x", 15), h("span", null, "Eliminar curso"))
             );
-            if (next === null) return;
-            saveCustomFlag(c.slug, next);
-            toast(next.trim() ? `Bandera actualizada para ${courseName(c)}` : `Bandera restaurada para ${courseName(c)}`);
-            void renderList(host, current);
+            menu.style.top = `${Math.min(rect.bottom + 6, window.innerHeight - 220)}px`;
+            menu.style.right = `${Math.max(12, window.innerWidth - rect.right)}px`;
+            const close = (e: MouseEvent) => {
+              if (!menu.contains(e.target as Node)) { menu.remove(); document.removeEventListener("click", close); }
+            };
+            setTimeout(() => document.addEventListener("click", close), 0);
+            document.body.append(menu);
           },
-        }, icon("settings", 13));
+        }, "⋮");
 
         nodes.push(
           h("div", { class: "deck deck-course" },
@@ -180,7 +231,7 @@ export async function renderList(host: HTMLElement, current?: string) {
               )
             ),
             s.due ? h("span", { class: "badge" }, String(s.due), h("span", { class: "sr-only" }, " para repasar")) : null,
-            editFlagBtn
+            moreBtn
           )
         );
         if (outdated) nodes.push(updateRow(c, host, current));
@@ -286,7 +337,7 @@ function exploreRow(
         class: "btn btn-secondary sm store-card-act",
         type: "button",
         "aria-label": `Iniciar sesión para estudiar ${name}`,
-        onClick: () => window.dispatchEvent(new CustomEvent("frasario:open-profiles")),
+        onClick: () => window.dispatchEvent(new CustomEvent("basenda:open-profiles")),
       }, "Iniciar sesión"));
     }
 
@@ -321,7 +372,7 @@ function exploreRow(
   btn.addEventListener("click", async () => {
     if (!isUserSignedIn()) {
       toast("Inicia sesión en una cuenta para descargar y estudiar cursos");
-      window.dispatchEvent(new CustomEvent("frasario:open-profiles"));
+      window.dispatchEvent(new CustomEvent("basenda:open-profiles"));
       return;
     }
     btn.disabled = true;
@@ -468,7 +519,7 @@ function triggerTopLogin() {
     topLoginBtn.click();
     return;
   }
-  window.dispatchEvent(new CustomEvent("frasario:open-profiles"));
+  window.dispatchEvent(new CustomEvent("basenda:open-profiles"));
 }
 
 export async function homeView(): Promise<View> {
@@ -668,7 +719,7 @@ export async function homeView(): Promise<View> {
   const rows = await Promise.all(mine.map(async (c) => ({ c, s: await summaryOf(c) })));
   const totalDue = rows.reduce((n, r) => n + r.s.due, 0);
   let last: string | null = null;
-  try { last = localStorage.getItem("frasario:last"); } catch { /* sin almacenamiento */ }
+  try { last = localStorage.getItem("basenda:last"); } catch { /* sin almacenamiento */ }
   const pick = rows.find((r) => r.c.slug === last) ?? rows[0];
   const pct = pick.s.total ? Math.round((pick.s.learned / pick.s.total) * 100) : 0;
   const hero = h("div", { class: "card course-hero" },
@@ -691,4 +742,4 @@ export async function homeView(): Promise<View> {
 }
 
 const shortcutHint = () =>
-  h("p", { class: "muted" }, "Atajos: ", h("kbd", null, "Ctrl"), " + ", h("kbd", null, "K"), " para ir a cualquier parte, ", h("kbd", null, "?"), " para ver todos.");
+  h("p", { class: "muted desktop-only kbd-hint" }, "Atajos: ", h("kbd", null, "Ctrl"), " + ", h("kbd", null, "K"), " para ir a cualquier parte, ", h("kbd", null, "?"), " para ver todos.");

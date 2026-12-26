@@ -1,4 +1,4 @@
--- Frasario: sincronización de datos de usuario (Supabase / Postgres).
+-- Basenda: sincronización de datos de usuario (Supabase / Postgres).
 -- El contenido (cursos, mazos y tarjetas) NO está en la base: se sirve como JSON estático.
 -- Reglas: filas privadas por usuario (RLS), última escritura gana (updated_at del cliente), cursor de descarga con hora
 -- del servidor (synced_at), contadores de actividad que solo suben, y límites de tamaño y de cantidad.

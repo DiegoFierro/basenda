@@ -150,7 +150,7 @@ export async function sessionView(slug: string, kind: Kind): Promise<View> {
       iconBtn("x", "Salir (Esc). Tu progreso se guarda", exit),
       h("div", { class: "progress", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": pct, "aria-label": "Avance de la sesión" }, h("i", { style: `width:${pct}%` })),
       snap && shown ? iconBtn("undo", "Deshacer la última respuesta (U)", () => void undo()) : null,
-      iconBtn("keyboard", "Atajos de teclado (?)", () => window.dispatchEvent(new CustomEvent("frasario:shortcuts"))));
+      iconBtn("keyboard", "Atajos de teclado (?)", () => window.dispatchEvent(new CustomEvent("basenda:shortcuts"))));
   };
 
   /* ---------- presentación ---------- */

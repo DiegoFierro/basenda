@@ -83,7 +83,7 @@ export function rgbToHex(css: string): string | null {
 
 /* ───────── Arranque ───────── */
 
-const START_DONE = "frasario:tg:start_done";
+const START_DONE = "basenda:tg:start_done";
 
 /** Limpia el hash, aplica el enlace directo (solo en el primer arranque de la sesión) y prepara la ventana. */
 export function initTelegram(): boolean {

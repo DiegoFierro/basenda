@@ -1,4 +1,4 @@
-# Backend de Frasario
+# Backend de Basenda
 
 Alcance real: **cuentas y sincronización opcionales** con Supabase (Auth + Postgres + una Edge Function). No hay pagos, correo propio ni trabajos programados: la app no los necesita (ver `architecture.md`). Sin configuración, el sitio se compila **sin** código de cuentas (38 KB) y todo funciona en local.
 

@@ -198,7 +198,7 @@ export async function settingsView(): Promise<View> {
           if (rawPin) patch.pinHash = await hashPin(rawPin);
           updateProfile(active.id, patch);
           pinInput.value = "";
-          window.dispatchEvent(new CustomEvent("frasario:profile-changed"));
+          window.dispatchEvent(new CustomEvent("basenda:profile-changed"));
           toast("Perfil actualizado");
           drawProfilesPanel();
         },
@@ -482,7 +482,7 @@ export async function settingsView(): Promise<View> {
           class: "btn btn-secondary",
           type: "button",
           style: "align-self:flex-start",
-          onClick: () => window.dispatchEvent(new CustomEvent("frasario:shortcuts")),
+          onClick: () => window.dispatchEvent(new CustomEvent("basenda:shortcuts")),
         }, "Ver atajos ( ? )")),
       h("div", { class: "setrow" },
         h("strong", null, "Copia de seguridad"),
@@ -492,7 +492,7 @@ export async function settingsView(): Promise<View> {
             type: "button",
             onClick: async () => {
               const slug = sanitizeSlug(getActiveProfile().name);
-              download(`frasario-copia-${slug}-${new Date().toISOString().slice(0, 10)}.json`, await exportBackup(), "application/json");
+              download(`basenda-copia-${slug}-${new Date().toISOString().slice(0, 10)}.json`, await exportBackup(), "application/json");
             },
           }, "Exportar copia"),
           h("label", {
@@ -504,7 +504,7 @@ export async function settingsView(): Promise<View> {
           }, "Importar copia"),
           file)),
       h("div", { class: "setrow" },
-        h("span", null, h("button", { type: "button", class: "linkbtn", style: "background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit", onClick: () => window.dispatchEvent(new CustomEvent("frasario:open-help")) }, "Ayuda"), " · ", h("a", { href: "acerca/" }, "Acerca de y atribuciones"))),
+        h("span", null, h("button", { type: "button", class: "linkbtn", style: "background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit", onClick: () => window.dispatchEvent(new CustomEvent("basenda:open-help")) }, "Ayuda"), " · ", h("a", { href: "acerca/" }, "Acerca de y atribuciones"))),
       h("div", {
         class: "stack",
         style: "gap:var(--sp-2);margin-top:var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--c-border)",
@@ -540,6 +540,17 @@ export async function settingsView(): Promise<View> {
     supportEmail: "soporte@basenda.app",
     appName: "Basenda",
   });
+  const supportWrap = h("div", { class: "stack" },
+    panels.support,
+    h("section", { class: "card stack", "aria-label": "Información y ayuda" },
+      h("h3", { class: "h3", style: "margin:0" }, "Ayuda e información"),
+      h("div", { class: "row" },
+        h("a", { class: "btn btn-secondary", href: "ayuda/" }, "Guía de ayuda"),
+        h("a", { class: "btn btn-secondary", href: "acerca/" }, "Acerca de")
+      )
+    )
+  );
+  panels.support = supportWrap;
     const panelHost = h("div", { class: "stack" }, panels[activeTab]);
   const tabBar = h("nav", { class: "course-tabs settings-tabs seg", role: "tablist", "aria-label": "Secciones de ajustes" },
     ...tabMeta.map(([key, label]) => {

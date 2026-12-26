@@ -1,6 +1,6 @@
 # Guía de Empaquetado Multiplataforma (APK y Escritorio)
 
-Frasario está construido como una Aplicación Web Progresiva (PWA) de arquitectura estática y local-first (`public/`). Esta estructura desacoplada permite generar binarios nativos para Android y todos los sistemas operativos de escritorio sin modificar la lógica interna.
+Basenda está construido como una Aplicación Web Progresiva (PWA) de arquitectura estática y local-first (`public/`). Esta estructura desacoplada permite generar binarios nativos para Android y todos los sistemas operativos de escritorio sin modificar la lógica interna.
 
 ---
 
@@ -17,7 +17,7 @@ npm run build
 npm install @capacitor/core @capacitor/cli @capacitor/android
 
 # 3. Inicializar Capacitor
-npx cap init "Frasario" "com.frasario.app" --web-dir public
+npx cap init "Basenda" "com.basenda.app" --web-dir public
 
 # 4. Añadir la plataforma Android
 npx cap add android
@@ -50,7 +50,7 @@ Tauri utiliza el motor web nativo del sistema operativo (WebKitGTK en Linux, Web
 npm install -D @tauri-apps/cli
 
 # 2. Inicializar configuración de Tauri
-npx tauri init --app-name "Frasario" --window-title "Frasario" --dist-dir "../public" --dev-path "http://localhost:1313"
+npx tauri init --app-name "Basenda" --window-title "Basenda" --dist-dir "../public" --dev-path "http://localhost:1313"
 
 # 3. Compilar ejecutables nativos para el sistema actual
 npm run build

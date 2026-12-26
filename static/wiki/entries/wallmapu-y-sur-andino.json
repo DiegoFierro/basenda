@@ -7,7 +7,7 @@
   "tags": ["geografia-social", "territorio", "movilidad", "contacto-linguistico"],
   "author": "Diego Esteban Fierro",
   "collaborators": [
-    { "name": "Equipo Editorial Frasario", "role": "Revisión de estructura y enlaces" }
+    { "name": "Equipo Editorial Basenda", "role": "Revisión de estructura y enlaces" }
   ],
   "publishedAt": "2026-11-01",
   "updatedAt": "2026-11-15",
@@ -35,7 +35,7 @@
   },
   "recommendedResources": [
     {
-      "title": "Curso de Mapuzugun en Frasario",
+      "title": "Curso de Mapuzugun en Basenda",
       "href": "#/c/arn",
       "kind": "course",
       "levelOrAudience": "Principiantes · Hispanohablantes",

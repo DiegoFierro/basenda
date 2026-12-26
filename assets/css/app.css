@@ -1304,3 +1304,167 @@ html.tg .app-frame{height:var(--tg-viewport-stable-height,100dvh);max-height:var
 html.tg-native-back .shell .iconbtn.back{display:none}
 /* atajos de teclado: solo tienen sentido en Telegram de escritorio/web */
 html.tg-android kbd,html.tg-ios kbd{display:none}
+
+
+/* ───────── Estilo tipo Telegram (v3 — sin duplicados) ───────── */
+/* En escritorio (≥1024px) se usa la barra superior + sidebar; se oculta la tabbar inferior */
+@media (min-width: 1024px) {
+  .tabbar { display: none !important; }
+}
+
+/* En móvil/tablet (<1024px) se usa la barra inferior flotante en píldora y se limpia el header */
+@media (max-width: 1023px) {
+  .header .desktop-nav,
+  .header nav.nav { display: none !important; }
+  .tabbar {
+    position: fixed;
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    height: 58px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--c-surface-raised) 88%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--c-border);
+    box-shadow: var(--shadow-md);
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    z-index: 50;
+  }
+  .tabbar a {
+    border-radius: 999px;
+    min-height: 44px;
+    padding: 4px 10px;
+  }
+  .tabbar a[aria-current="page"],
+  .tabbar a.is-active {
+    background: var(--c-accent-soft);
+    color: var(--c-accent);
+  }
+  .pane-main .content {
+    padding-bottom: calc(var(--tabbar-h) + 84px);
+  }
+}
+
+/* Filas de cursos en sidebar estilo Telegram */
+.deck.deck-course {
+  border-radius: 12px;
+  padding: 6px 8px;
+  transition: background var(--dur-fast) var(--ease);
+}
+.deck.deck-course:hover {
+  background: var(--c-surface);
+}
+.course-more-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--c-text-muted);
+  font-size: 18px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.course-more-btn:hover {
+  background: var(--c-surface-raised);
+  color: var(--c-text);
+}
+.course-menu {
+  position: fixed;
+  z-index: 60;
+  min-width: 196px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--c-surface-raised);
+  border: 1px solid var(--c-border);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.course-menu-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--c-text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.course-menu-item:hover {
+  background: var(--c-surface);
+}
+.course-menu-item.is-danger {
+  color: var(--c-danger);
+}
+.course-menu-sep {
+  height: 1px;
+  background: var(--c-border);
+  margin: 4px 6px;
+}
+
+/* Pila de botones flotantes estilo Telegram (Diccionario, Podcast, Explorar) */
+.fab-stack {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  z-index: 40;
+}
+@media (max-width: 1023px) {
+  .fab-stack {
+    right: 16px;
+    bottom: calc(var(--tabbar-h) + 28px);
+  }
+}
+.fab {
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--c-surface-raised);
+  color: var(--c-text);
+  border: 1px solid var(--c-border);
+  box-shadow: var(--shadow-md);
+  text-decoration: none;
+  transition: transform var(--dur-fast) var(--ease);
+}
+.fab:hover {
+  transform: translateY(-2px);
+}
+.fab.fab-primary {
+  width: 56px;
+  height: 56px;
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  border-color: transparent;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* Ocultar atajos de teclado en móvil/táctil */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  .desktop-only,
+  .kbd-hint,
+  kbd {
+    display: none !important;
+  }
+}

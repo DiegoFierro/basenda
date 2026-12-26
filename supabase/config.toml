@@ -1,6 +1,6 @@
 # Configuración para el CLI de Supabase en local (supabase start). SIN PROBAR en este entorno.
 # En un proyecto alojado, aplica lo mismo desde el panel: Authentication → Providers / URL Configuration / Rate Limits.
-project_id = "frasario"
+project_id = "basenda"
 
 [api]
 enabled = true

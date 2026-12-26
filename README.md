@@ -1,4 +1,4 @@
-# Frasario
+# Basenda
 
 Aplicación web progresiva (PWA) de aprendizaje de idiomas **para hispanohablantes**, diseñada para operar bajo una arquitectura **offline-first** (100% local en el dispositivo del usuario, sin necesidad de registro ni cuentas en la nube) y con soporte multiplataforma (Web, Android APK y ejecutables de escritorio).
 
@@ -9,7 +9,7 @@ El contenido se genera de forma determinista y estricta a partir de la hoja curr
 ## 1. Visión General y Alcance del Producto
 
 * **Naturaleza del proyecto**: PWA instalable, offline-first con sincronización automática en segundo plano al recuperar la conexión a internet.
-* **Empaquetado multiplataforma**: Compatible con la generación de APK para Android (vía Capacitor o Bubblewrap TWA) y ejecutables de escritorio (Linux, Windows, macOS vía Tauri o Electron). Ver guía completa en [`docs/multiplataforma.md`](file:///home/tortuganegra/Escritorio/frasario/docs/multiplataforma.md).
+* **Empaquetado multiplataforma**: Compatible con la generación de APK para Android (vía Capacitor o Bubblewrap TWA) y ejecutables de escritorio (Linux, Windows, macOS vía Tauri o Electron). Ver guía completa en [`docs/multiplataforma.md`](file:///home/tortuganegra/Escritorio/basenda/docs/multiplataforma.md).
 * **Modelo de usuario**: Estudio puramente personal y local almacenado en IndexedDB. No requiere inicio de sesión obligatorio ni almacena perfiles en la nube para estudiar.
 * **Certificación LinkedIn**: Al completar el 100% de los mazos de un curso, el sistema emite un certificado oficial con identificador único determinista (`FR-XXXXXXXX`), enlace de inserción directa a la sección de certificaciones de LinkedIn (*Add to Profile*), botón para compartir en el feed y exportación en formato SVG vectorial.
 * **Estructura estricta de 4 niveles CEFR**: Los contenidos se organizan secuencialmente en **A1, A2, B1 y B2**, asignando cada mazo a su módulo correspondiente.
@@ -101,7 +101,7 @@ npm run collections:sync
 
 ### Empaquetado para Android y Escritorio
 Consulta las instrucciones paso a paso en:
-* [`docs/multiplataforma.md`](file:///home/tortuganegra/Escritorio/frasario/docs/multiplataforma.md): Creación de APK para Android (Capacitor / Bubblewrap TWA) y binarios nativos para Linux, Windows y macOS (Tauri / Electron).
+* [`docs/multiplataforma.md`](file:///home/tortuganegra/Escritorio/basenda/docs/multiplataforma.md): Creación de APK para Android (Capacitor / Bubblewrap TWA) y binarios nativos para Linux, Windows y macOS (Tauri / Electron).
 * [`docs/telegram.md`](docs/telegram.md): Uso como Mini App de Telegram (BotFather, enlaces directos, login con Telegram y limitaciones del WebView).
 
 ---

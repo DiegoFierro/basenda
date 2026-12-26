@@ -20,7 +20,7 @@ let sb: SupabaseClient | null = null;
 let status: Status = { kind: "idle", at: null };
 let running = false, again = false, timer = 0;
 
-const emit = (name: string, detail?: unknown) => window.dispatchEvent(new CustomEvent("frasario:" + name, { detail }));
+const emit = (name: string, detail?: unknown) => window.dispatchEvent(new CustomEvent("basenda:" + name, { detail }));
 export const getStatus = () => status;
 const setStatus = (s: Status) => { status = s; emit("sync-status", s); };
 
@@ -37,8 +37,8 @@ export const configured = () => sb !== null;
 
 export function init() {
   if (!__SB_URL__ || !__SB_KEY__) return;
-  if (!keyIsSafe(__SB_KEY__)) { console.error("Frasario: la clave configurada es secreta (service_role). Usa solo la clave pública (anon). Sincronización desactivada."); return; }
-  sb = createClient(__SB_URL__, __SB_KEY__, { auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "frasario:auth" } });
+  if (!keyIsSafe(__SB_KEY__)) { console.error("Basenda: la clave configurada es secreta (service_role). Usa solo la clave pública (anon). Sincronización desactivada."); return; }
+  sb = createClient(__SB_URL__, __SB_KEY__, { auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "basenda:auth" } });
   app.dirty = scheduleSync;
   app.signOutLocal = async () => { await sb?.auth.signOut({ scope: "local" }); };
   sb.auth.onAuthStateChange((event, session) => {
@@ -197,7 +197,7 @@ async function pull(st: State): Promise<boolean> {
       const value = { ...app.settings, ...(r.value as Partial<Settings>) };
       await d.put("kv", { key: "settings", value, updated_at: at });
       Object.assign(app.settings, value); applyTheme(value.theme); changed = true;
-      try { value.theme === "system" ? localStorage.removeItem("frasario:theme") : localStorage.setItem("frasario:theme", value.theme); } catch { /* sin almacenamiento */ }
+      try { value.theme === "system" ? localStorage.removeItem("basenda:theme") : localStorage.setItem("basenda:theme", value.theme); } catch { /* sin almacenamiento */ }
     }
   }
   return changed;

@@ -406,7 +406,7 @@ export async function infoPane(
     h("div", { class: "stat" }, h("b", null, String(f[0])), h("span", null, "Para repasar hoy"), h("span", null, `Próximos 7 días: ${f.slice(1).reduce((a, b) => a + b, 0)}`)),
     voice,
     meta.attribution ? h("p", { class: "muted", style: "font-size:var(--fs-xs)" }, meta.attribution) : null,
-    h("p", { class: "muted", style: "font-size:var(--fs-xs)" }, h("button", { type: "button", class: "linkbtn", style: "background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit", onClick: () => window.dispatchEvent(new CustomEvent("frasario:open-help")) }, "Ayuda"), " · ", h("a", { href: "acerca/" }, "Acerca de")));
+    h("p", { class: "muted", style: "font-size:var(--fs-xs)" }, h("button", { type: "button", class: "linkbtn", style: "background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit", onClick: () => window.dispatchEvent(new CustomEvent("basenda:open-help")) }, "Ayuda"), " · ", h("a", { href: "acerca/" }, "Acerca de")));
 }
 
 export async function deckView(slug: string, n: number): Promise<View> {

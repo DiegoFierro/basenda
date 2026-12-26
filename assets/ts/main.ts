@@ -23,7 +23,7 @@ import { ensureTelegramProfile } from "./telegram-session";
 
 
 function openProfileSwitcher() {
-  document.getElementById("frasario-profile-modal")?.remove();
+  document.getElementById("basenda-profile-modal")?.remove();
   let backdrop!: HTMLElement;
   let activeTab: "login" | "register" = "login";
 
@@ -184,7 +184,7 @@ function openProfileSwitcher() {
   backdrop = h(
     "div",
     {
-      id: "frasario-profile-modal",
+      id: "basenda-profile-modal",
       class: "modal-backdrop",
       role: "dialog",
       "aria-modal": "true",
@@ -233,7 +233,7 @@ function openProfileSwitcher() {
   closeBtn.focus();
 }
 function openInAppHelp() {
-  document.getElementById("frasario-help-modal")?.remove();
+  document.getElementById("basenda-help-modal")?.remove();
   let backdrop!: HTMLElement;
   const close = () => {
     window.removeEventListener("keydown", onKey);
@@ -254,7 +254,7 @@ function openInAppHelp() {
   backdrop = h(
     "div",
     {
-      id: "frasario-help-modal",
+      id: "basenda-help-modal",
       class: "modal-backdrop",
       role: "dialog",
       "aria-modal": "true",
@@ -275,15 +275,15 @@ function openInAppHelp() {
       h("p", { class: "muted", style: "margin:0" }, "Cada curso se organiza en cursos de hasta 20 tarjetas que se completan en orden mediante Presentación, Quiz, Audición y Escritura."),
       h("strong", null, "Repaso espaciado y exámenes"),
       h("p", { class: "muted", style: "margin:0" }, "Al completar un curso, sus tarjetas pasan al calendario de repaso (SM-2). Los exámenes de nivel y el examen de nivelación permiten evaluar y desbloquear certificados."),
-      h("strong", null, "Atajos principales"),
-      h("p", { class: "muted", style: "margin:0" }, "Ctrl + K: buscador rápido · Enter: comprobar / continuar · 1–4: opciones · Espacio o R: audio · ?: ver todos los atajos.")
+      h("strong", { class: "desktop-only" }, "Atajos principales"),
+      h("p", { class: "muted desktop-only kbd-hint", style: "margin:0" }, "Ctrl + K: buscador rápido · Enter: comprobar / continuar · 1–4: opciones · Espacio o R: audio · ?: ver todos los atajos.")
     )
   );
   window.addEventListener("keydown", onKey);
   document.body.append(backdrop);
   closeBtn.focus();
 }
-window.addEventListener("frasario:open-help", openInAppHelp);
+window.addEventListener("basenda:open-help", openInAppHelp);
 
 const root = document.getElementById("app")!;
 let cleanup: (() => void) | undefined;
@@ -326,7 +326,7 @@ const isDarkTheme = () => {
 const toggleVisitorTheme = () => {
   const next = isDarkTheme() ? "light" : "dark";
   document.documentElement.dataset.theme = next;
-  try { localStorage.setItem("frasario:theme", next); } catch {}
+  try { localStorage.setItem("basenda:theme", next); } catch {}
   return next;
 };
 
@@ -393,31 +393,30 @@ function renderVisitorMobileMenu(r: R) {
 
 function renderHeaderMenu(r: R, hasCourse: boolean) {
   const items: MenuEntry[] = [
-    { label: isUserSignedIn() ? `Cambiar cuenta (${getSignedInProfile()?.name ?? getActiveProfile().name})` : "Iniciar sesión en una cuenta", action: () => openProfileSwitcher() },
+    { label: "Cambiar cuenta", action: () => openProfileSwitcher() },
     ...(isUserSignedIn()
       ? [{
-          label: `Cerrar sesión (${getSignedInProfile()?.name ?? "Cuenta"})`,
+          label: "Cerrar sesión",
           action: async () => {
             await logoutActiveProfile();
             toast("Sesión cerrada");
           },
         }]
       : []),
-    { label: "Ir a cualquier parte (Ctrl+K)", action: () => void openPalette() },
+    { label: "Buscar", action: () => void openPalette() },
     ...(r.slug && hasCourse
       ? [
           "sep" as const,
-          { label: "Examen de nivelación (100)", href: `#/c/${r.slug}/placement` },
+          { label: "Examen de nivelación", href: `#/c/${r.slug}/placement` },
           { label: "Certificados", href: `#/c/${r.slug}/cert` },
         ]
       : []),
     "sep",
-    { label: "Atajos de teclado (?)", action: () => window.dispatchEvent(new CustomEvent("frasario:shortcuts")) },
-    { label: "Guía de ayuda", action: () => openInAppHelp() },
-    { label: "Contactar con soporte", href: "#/ajustes?tab=support" },
-    { label: "Acerca de y atribuciones", href: "acerca/" },
+    { label: "Ayuda", action: () => openInAppHelp() },
+    { label: "Soporte", href: "#/ajustes?tab=support" },
+    { label: "Acerca de", href: "acerca/" },
   ];
-  renderHeaderMenuItems(items, "Más opciones y ayuda");
+  renderHeaderMenuItems(items, "Más opciones");
 }
 
 document.addEventListener("click", (e) => {
@@ -449,7 +448,7 @@ function paintProfileBtn() {
   profileBtn.replaceChildren(dot, h("span", { style: "max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" }, signedIn.name));
 }
 paintProfileBtn();
-window.addEventListener("frasario:profile-changed", () => paintProfileBtn());
+window.addEventListener("basenda:profile-changed", () => paintProfileBtn());
 function syncLandingBodyClass(routeName?: string) {
   const rName = routeName ?? parse().name;
   const visitor = !isUserSignedIn();
@@ -458,17 +457,22 @@ function syncLandingBodyClass(routeName?: string) {
   document.body.classList.toggle("is-podcast-view", rName === "podcast");
 }
 syncLandingBodyClass();
-window.addEventListener("frasario:profile-changed", () => syncLandingBodyClass());
+window.addEventListener("basenda:profile-changed", () => syncLandingBodyClass());
 
-window.addEventListener("frasario:open-profiles", () => openProfileSwitcher());
+window.addEventListener("basenda:open-profiles", () => openProfileSwitcher());
 
-const header = h("header", { class: "header" }, backEl, coursesBtn, titleEl, desktopNav, actionsEl, profileBtn, moreWrap);
+const header = h("header", { class: "header" }, backEl, coursesBtn, titleEl, desktopNav, actionsEl, profileBtn);
 const main = h("main", { class: "pane-main", id: "main", tabindex: -1 }, header, content);
 const info = h("aside", { class: "pane-info", "aria-label": "Resumen" });
 const drawerBackdrop = h("div", { class: "drawer-backdrop", "aria-hidden": "true", onClick: () => closeDrawer() });
 const shell = h("div", { class: "shell" }, drawerBackdrop, listPane, main, info);
 const tabbar = h("nav", { class: "tabbar", "aria-label": "Principal" });
-const appFrame = h("div", { class: "app-frame" }, shell, createMiniPodcastBar(), tabbar);
+const fabStack = h("div", { class: "fab-stack", "aria-label": "Acciones rápidas" },
+  h("a", { class: "fab", href: "#/diccionario", title: "Diccionario", "aria-label": "Abrir diccionario" }, icon("cards", 20)),
+  h("a", { class: "fab", href: "#/podcast", title: "Podcast", "aria-label": "Abrir podcast" }, icon("ear", 20)),
+  h("a", { class: "fab fab-primary", href: "#/store", title: "Explorar cursos", "aria-label": "Explorar cursos" }, "+")
+);
+const appFrame = h("div", { class: "app-frame" }, shell, createMiniPodcastBar(), fabStack, tabbar);
 root.append(appFrame);
 
 let drawerOpen = false;
@@ -491,7 +495,7 @@ function toggleDrawer() {
   else openDrawer();
 }
 
-window.addEventListener("frasario:close-drawer", () => closeDrawer(true));
+window.addEventListener("basenda:close-drawer", () => closeDrawer(true));
 listPane.addEventListener("click", (e) => {
   if (drawerOpen && (e.target as HTMLElement | null)?.closest("a")) closeDrawer();
 });
@@ -548,7 +552,7 @@ function parse(): R {
   if (p === "/ajustes" || p.startsWith("/ajustes?")) return { name: "settings" };
   return { name: "home" };
 }
-let lastSlug: string | undefined; try { lastSlug = localStorage.getItem("frasario:last") ?? undefined; } catch { /* sin almacenamiento */ }
+let lastSlug: string | undefined; try { lastSlug = localStorage.getItem("basenda:last") ?? undefined; } catch { /* sin almacenamiento */ }
 
 const STUDY_ROUTES = new Set(["placement", "exam", "unit", "study", "review", "match", "practice", "difficult", "theme"]);
 
@@ -557,7 +561,7 @@ async function route() {
   cleanup?.(); cleanup = undefined;
   const r = parse();
   syncLandingBodyClass(r.name);
-  if (r.slug) { lastSlug = r.slug; try { localStorage.setItem("frasario:last", r.slug); } catch { /* sin almacenamiento */ } }
+  if (r.slug) { lastSlug = r.slug; try { localStorage.setItem("basenda:last", r.slug); } catch { /* sin almacenamiento */ } }
   closeDrawer();
   shell.classList.toggle("is-open", r.name !== "home");
   document.body.classList.remove("focus");
@@ -707,17 +711,12 @@ async function drawNav(r: R) {
   const downloaded = signedIn ? (await listCourses()).items.filter((x) => x.downloaded) : [];
   const isCourseCtx = Boolean(signedIn && r.slug && downloaded.some((c) => c.slug === r.slug));
 
-  moreWrap.classList.toggle("visitor-mobile-menu", !signedIn);
-  moreWrap.style.display = "";
-  if (signedIn) renderHeaderMenu(r, isCourseCtx);
-  else renderVisitorMobileMenu(r);
+  moreWrap.style.display = "none";
+  moreWrap.replaceChildren();
 
   const showHomeLink = signedIn || r.name !== "home";
   const desktopLinks: [string, string, string, boolean][] = [
     ...(showHomeLink ? [["#/", "Inicio", "route", r.name === "home"] as [string, string, string, boolean]] : []),
-    ...(signedIn ? [["#/store", "Store", "down", r.name === "store"] as [string, string, string, boolean]] : []),
-    ["#/diccionario", "Diccionario", "cards", r.name === "dictionary"],
-    ["#/podcast", "Podcast", "ear", r.name === "podcast"],
     ["#/wiki", "Wiki", "book", r.name === "wiki" || r.name === "wiki-entry"],
   ];
   desktopNav.replaceChildren(
@@ -758,16 +757,11 @@ async function drawNav(r: R) {
   const tabs: [string, string, string, boolean][] = signedIn
     ? [
         ["#/", "Inicio", "route", ["home", "course", "deck"].includes(r.name)],
-        ["#/store", "Store", "down", r.name === "store"],
-        ["#/diccionario", "Diccionario", "cards", r.name === "dictionary"],
-        ["#/podcast", "Podcast", "ear", r.name === "podcast"],
         ["#/wiki", "Wiki", "book", r.name === "wiki" || r.name === "wiki-entry"],
         ["#/ajustes", "Ajustes", "gear", r.name === "settings"],
       ]
     : [
         ["#/", "Inicio", "route", r.name === "home"],
-        ["#/diccionario", "Diccionario", "cards", r.name === "dictionary"],
-        ["#/podcast", "Podcast", "ear", r.name === "podcast"],
         ["#/wiki", "Wiki", "book", r.name === "wiki" || r.name === "wiki-entry"],
       ];
   tabbar.replaceChildren(...tabs.map(([href, label, ic, active]) =>
@@ -789,7 +783,7 @@ app.refreshInfo = async () => { const s = parse().slug; if (s && !document.body.
 (async () => {
   initTelegram(); // limpia el hash de Telegram antes de que lo lea el router
   interceptExternalLinks();
-  if (await ensureTelegramProfile()) window.dispatchEvent(new CustomEvent("frasario:profile-changed")); // repinta el botón de perfil
+  if (await ensureTelegramProfile()) window.dispatchEvent(new CustomEvent("basenda:profile-changed")); // repinta el botón de perfil
   app.settings = await getSettings();
   applyAppearance(app.settings);
   onTelegramTheme(() => applyAppearance(app.settings));

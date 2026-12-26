@@ -15,7 +15,7 @@
   {{ $css := slice (resources.Get "css/tokens.css") (resources.Get "css/components.css") (resources.Get "css/app.css") | resources.Concat "css/basenda.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
   <script>try{var tgS="";try{tgS=sessionStorage.getItem("__telegram__initParams")||""}catch(e){}if(/[#&]tgWebApp/.test(location.hash)||tgS){document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>')}}catch(e){}</script>
-  <script>try{var t=localStorage.getItem("frasario:theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script>try{var t=localStorage.getItem("basenda:theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
   <script>try{var W=window.Telegram&&Telegram.WebApp;if(W&&W.initData&&!document.documentElement.dataset.theme)document.documentElement.dataset.theme=W.colorScheme}catch(e){}</script>
 </head>
 <body>

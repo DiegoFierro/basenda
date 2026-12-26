@@ -8,7 +8,7 @@ import { isTelegram, openExternal, startAppLink, telegramShareUrl } from "./tele
 
 export function generateCertId(slug: string, name: string, level?: CefrLevel): string {
   const scope = level ?? "FULL";
-  const raw = `${slug}:${name}:${scope}:frasario-cert-v3`;
+  const raw = `${slug}:${name}:${scope}:basenda-cert-v3`;
   let h = 0x811c9dc5;
   for (let i = 0; i < raw.length; i++) {
     h ^= raw.charCodeAt(i);

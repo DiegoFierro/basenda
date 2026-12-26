@@ -72,9 +72,9 @@ def run_session(pg, wrong=None, done_text="completado"):
     return asked
 
 def idb(pg, store):
-    return pg.evaluate("(s) => new Promise(r => { const q = indexedDB.open('frasario'); q.onsuccess = () => { const t = q.result.transaction(s).objectStore(s).getAll(); t.onsuccess = () => r(t.result); }; })", store)
+    return pg.evaluate("(s) => new Promise(r => { const q = indexedDB.open('basenda'); q.onsuccess = () => { const t = q.result.transaction(s).objectStore(s).getAll(); t.onsuccess = () => r(t.result); }; })", store)
 def idb_put(pg, store, rows):
-    pg.evaluate("([s, rows]) => new Promise(r => { const q = indexedDB.open('frasario'); q.onsuccess = () => { const tx = q.result.transaction(s, 'readwrite'); rows.forEach(x => tx.objectStore(s).put(x)); tx.oncomplete = () => r(); }; })", [store, rows])
+    pg.evaluate("([s, rows]) => new Promise(r => { const q = indexedDB.open('basenda'); q.onsuccess = () => { const tx = q.result.transaction(s, 'readwrite'); rows.forEach(x => tx.objectStore(s).put(x)); tx.oncomplete = () => r(); }; })", [store, rows])
 
 with sync_playwright() as p:
     br = p.chromium.launch(); ctx = br.new_context(viewport={"width": 1440, "height": 900}, locale="es-AR"); ctx.add_init_script(MOCK); pg = ctx.new_page()

@@ -6,7 +6,7 @@ import { applyTheme } from "./app";
 import { h, norm } from "./ui";
 
 const isTyping = (t: EventTarget | null) => t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement || (t instanceof HTMLElement && t.isContentEditable);
-const currentSlug = () => location.hash.match(/^#\/c\/([\w-]+)/)?.[1] ?? (() => { try { return localStorage.getItem("frasario:last") ?? undefined; } catch { return undefined; } })();
+const currentSlug = () => location.hash.match(/^#\/c\/([\w-]+)/)?.[1] ?? (() => { try { return localStorage.getItem("basenda:last") ?? undefined; } catch { return undefined; } })();
 
 interface Cmd { label: string; hint?: string; run: () => void }
 async function commands(): Promise<Cmd[]> {
@@ -79,7 +79,7 @@ export function showHelp() {
 
 export function initShortcuts() {
   let g = 0;
-  window.addEventListener("frasario:shortcuts", showHelp);
+  window.addEventListener("basenda:shortcuts", showHelp);
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); void openPalette(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]") || isTyping(e.target)) return;

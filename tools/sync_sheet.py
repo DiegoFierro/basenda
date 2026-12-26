@@ -29,7 +29,7 @@ def sync_sheet(sheet_dir: str, sheet_url: str = DEFAULT_SHEET_URL, timeout: int 
     try:
         req = urllib.request.Request(
             export_url,
-            headers={"User-Agent": "Mozilla/5.0 (compatible; Frasario/1.0; +https://github.com/)"},
+            headers={"User-Agent": "Mozilla/5.0 (compatible; Basenda/1.0; +https://github.com/)"},
         )
         with urllib.request.urlopen(req, timeout=timeout) as response:
             content = response.read()

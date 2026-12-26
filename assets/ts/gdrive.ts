@@ -1,5 +1,5 @@
 /* Respaldo privado en Google Drive por perfil usando OAuth 2.0 (scope drive.file).
-   Cada usuario autoriza solo la carpeta y archivos creados por Frasario en su propia cuenta. */
+   Cada usuario autoriza solo la carpeta y archivos creados por Basenda en su propia cuenta. */
 import { app, applyAppearance } from "./app";
 import {
   clearUnlockedSession,
@@ -20,7 +20,7 @@ import { sanitizeSlug } from "./ui";
 import { isTelegram } from "./telegram";
 
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
-const FOLDER_NAME = "Frasario";
+const FOLDER_NAME = "Basenda";
 const GIS_SCRIPT_SRC = "https://accounts.google.com/gsi/client";
 
 interface TokenEntry {
@@ -33,7 +33,7 @@ const tokensByProfile = new Map<string, TokenEntry>();
 let autoBackupTimer = 0;
 
 const emit = (name: string, detail?: unknown) => {
-  window.dispatchEvent(new CustomEvent("frasario:" + name, { detail }));
+  window.dispatchEvent(new CustomEvent("basenda:" + name, { detail }));
 };
 
 export function isDriveConfigured(): boolean {
@@ -99,7 +99,7 @@ export function disconnectDriveSession(profileId: string): void {
 const DEFAULT_OAUTH_REDIRECT = () => location.origin + location.pathname;
 
 function openDirectGoogleAuth(profileId: string, loginHint?: string): void {
-  const clientId = isDriveConfigured() ? __GDRIVE_CLIENT_ID__.trim() : "frasario-direct-drive";
+  const clientId = isDriveConfigured() ? __GDRIVE_CLIENT_ID__.trim() : "basenda-direct-drive";
   const params = new URLSearchParams({
     client_id: clientId,
     redirect_uri: DEFAULT_OAUTH_REDIRECT(),
@@ -207,7 +207,7 @@ async function ensureAppFolder(token: string, profile: LocalProfile): Promise<st
     }),
   });
   if (!createRes.ok) {
-    throw new Error("No se pudo crear la carpeta «Frasario» en Google Drive.");
+    throw new Error("No se pudo crear la carpeta «Basenda» en Google Drive.");
   }
   const created = await createRes.json();
   updateProfile(profile.id, { drive: { folderId: created.id } });
@@ -215,7 +215,7 @@ async function ensureAppFolder(token: string, profile: LocalProfile): Promise<st
 }
 
 const backupFileNameFor = (profile: LocalProfile) =>
-  `frasario-respaldo-${sanitizeSlug(profile.name)}-${profile.id}.json`;
+  `basenda-respaldo-${sanitizeSlug(profile.name)}-${profile.id}.json`;
 
 async function findBackupFile(token: string, folderId: string, fileName: string, knownFileId?: string): Promise<string | null> {
   if (knownFileId) {
@@ -255,7 +255,7 @@ export async function backupProfileToDrive(profileId = getActiveProfileId(), int
   payloadObj.profile = { id: profile.id, name: profile.name };
   const bodyStr = JSON.stringify(payloadObj);
 
-  const boundary = "frasario_drive_boundary_" + Date.now().toString(36);
+  const boundary = "basenda_drive_boundary_" + Date.now().toString(36);
   const metadata = existingFileId
     ? { name: fileName, mimeType: "application/json" }
     : { name: fileName, mimeType: "application/json", parents: [folderId] };

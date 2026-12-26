@@ -142,7 +142,7 @@ export async function unitView(slug: string, lessonNum = 1): Promise<View> {
     const topBarEmpty = h("div", { class: "s-top" },
       iconBtn("x", "Salir del curso", () => go(lessonsListPath)),
       h("div", { class: "progress", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": 0 }, h("i", { style: "width:0%" })),
-      iconBtn("keyboard", "Atajos de teclado (?)", () => window.dispatchEvent(new CustomEvent("frasario:shortcuts"))));
+      iconBtn("keyboard", "Atajos de teclado (?)", () => window.dispatchEvent(new CustomEvent("basenda:shortcuts"))));
 
     if (!unitData) {
       root.replaceChildren(
@@ -466,7 +466,7 @@ export async function unitView(slug: string, lessonNum = 1): Promise<View> {
           "aria-valuenow": pct,
           "aria-label": "Avance del curso",
         }, h("i", { style: `width:${pct}%` })),
-        iconBtn("keyboard", "Atajos de teclado (?)", () => window.dispatchEvent(new CustomEvent("frasario:shortcuts"))));
+        iconBtn("keyboard", "Atajos de teclado (?)", () => window.dispatchEvent(new CustomEvent("basenda:shortcuts"))));
 
       if (stepIdx >= steps.length) {
         /* Tras la explicación vienen las tarjetas; los ejercicios de la lectura llegan al final de estas. */
@@ -474,7 +474,7 @@ export async function unitView(slug: string, lessonNum = 1): Promise<View> {
         const doneBar = h("div", { class: "s-top" },
           iconBtn("x", "Salir del curso", () => go(lessonsListPath)),
           h("div", { class: "progress", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": 100 }, h("i", { style: "width:100%" })),
-          iconBtn("keyboard", "Atajos de teclado (?)", () => window.dispatchEvent(new CustomEvent("frasario:shortcuts"))));
+          iconBtn("keyboard", "Atajos de teclado (?)", () => window.dispatchEvent(new CustomEvent("basenda:shortcuts"))));
 
         root.replaceChildren(
           doneBar,
