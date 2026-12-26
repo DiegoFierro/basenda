@@ -7,7 +7,7 @@ disableKinds = ["taxonomy", "term", "RSS", "sitemap"]
 
 [params]
   description = "Aprende idiomas a tu ritmo con mazos de 20 tarjetas, lecciones culturales, podcast y repaso espaciado. Incluso sin conexión."
-  themeColor = "#C85A28"
+  themeColor = "#0B0D14"
 
 # Sincronización (opcional). Déjalas vacías para compilar sin cuentas.
 # Mejor: define HUGO_SUPABASE_URL y HUGO_SUPABASE_ANON_KEY en el entorno (ver .env.example).
