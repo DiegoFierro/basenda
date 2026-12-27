@@ -1,10 +1,8 @@
 import { isUserSignedIn } from "./gdrive";
-import { app, applyAppearance, langName, type View } from "./app";
-import { isFullCourseCertUnlocked, isLevelCertUnlocked } from "./certificate";
-import { exportBackup, getLevelExams, getPlacementExam, importBackup, listCourses, resetAll, saveSettings } from "./store";
+import { app, applyAppearance, type View } from "./app";
+import { exportBackup, importBackup, resetAll, saveSettings } from "./store";
 import { download, h, icon, sanitizeSlug, toast } from "./ui";
-import { getVoicesForLang, speak } from "./tts";
-import { CEFR_LEVELS, type Settings } from "./types";
+import { type Settings } from "./types";
 import {
   authorizeDrive,
   backupProfileToDrive,
@@ -22,13 +20,15 @@ import { createSupportComposer } from "./mailto";
 import { confirmDialog, promptDialog } from "./dialogs";
 import { isTelegram } from "./telegram";
 
-type SettingsTab = "profiles" | "appearance" | "practice" | "audio" | "exams" | "certs" | "data" | "support";
+type SettingsTab = "profiles" | "appearance" | "practice" | "data" | "support";
 
 export async function settingsView(): Promise<View> {
   const s = app.settings;
   const hashTab = location.hash.match(/[?&]tab=([a-z]+)/)?.[1] as SettingsTab | undefined;
-  const validTabs: SettingsTab[] = ["profiles", "appearance", "practice", "audio", "exams", "certs", "data", "support"];
-  let activeTab: SettingsTab = hashTab && validTabs.includes(hashTab) ? hashTab : "appearance";
+  const validTabs: SettingsTab[] = ["profiles", "appearance", "practice", "data", "support"];
+  const desktop = matchMedia("(min-width: 1024px)").matches;
+  // En móvil, sin sección elegida solo se muestra el índice.
+  const activeTab: SettingsTab | null = hashTab && validTabs.includes(hashTab) ? hashTab : desktop ? "profiles" : null;
 
   const update = async (patch: Partial<Settings>) => {
     Object.assign(app.settings, patch);
@@ -111,50 +111,6 @@ export async function settingsView(): Promise<View> {
       }
     },
   });
-
-  const { items } = await listCourses();
-  const downloaded = items.filter((c) => c.downloaded);
-
-  const voiceRows: HTMLElement[] = [];
-  for (const c of downloaded) {
-    const vList = await getVoicesForLang(c.target_lang);
-    if (vList.length > 0) {
-      const curVoice = s.voiceByLang?.[c.target_lang] ?? "";
-      const voiceOpts: [string, string][] = [
-        ["", "Voz predeterminada del sistema"],
-        ...vList.map((v) => [v.name, `${v.name} (${v.lang})`] as [string, string]),
-      ];
-      const sel = h("select", {
-        class: "input",
-        id: `voice-${c.slug}`,
-        "aria-label": `Voz para ${langName(c.target_lang)}`,
-        onChange: (e: Event) => {
-          const v = (e.target as HTMLSelectElement).value;
-          const voiceByLang = { ...(s.voiceByLang ?? {}), [c.target_lang]: v };
-          void update({ voiceByLang });
-        },
-      }, ...voiceOpts.map(([val, label]) => h("option", { value: val, selected: val === curVoice }, label)));
-
-      const testBtn = h("button", {
-        class: "btn btn-secondary sm",
-        type: "button",
-        onClick: () => void speak("Hola", c.target_lang, s.ttsRate),
-      }, icon("volume", 14), "Probar");
-
-      voiceRows.push(h("div", { class: "setrow" },
-        h("label", { for: `voice-${c.slug}`, style: "font-weight:600" }, `Voz para ${langName(c.target_lang)}`),
-        h("div", { class: "row", style: "gap:var(--sp-2)" }, h("div", { class: "grow" }, sel), testBtn)));
-    }
-  }
-
-  const courseExamAndCertData = await Promise.all(
-    downloaded.map(async (c) => ({
-      course: c,
-      exams: await getLevelExams(c.slug),
-      placement: await getPlacementExam(c.slug),
-    }))
-  );
-
 
   const profilesPanel = h("section", { class: "card stack", style: "gap:var(--sp-3)" });
   const drawProfilesPanel = () => {
@@ -368,7 +324,7 @@ export async function settingsView(): Promise<View> {
     profilesPanel.replaceChildren(
       h("h3", { class: "h2", style: "margin:0" }, "Cuenta activa y respaldo independiente"),
       h("p", { class: "muted", style: "margin:0;font-size:var(--fs-sm)" },
-        "Esta sección administra únicamente la cuenta activa: su nombre, PIN, configuraciones y respaldo independiente en Google Drive. Para cambiar o crear cuentas utiliza el selector de cuentas en la barra superior."
+        "Esta sección administra únicamente la cuenta activa: su nombre, PIN, configuraciones y respaldo independiente en Google Drive. Para cambiar o crear cuentas usa «Perfil» (móvil) o el menú ☰ (escritorio)."
       ),
       h("div", { class: "setrow" },
         h("label", { for: "prof-active-name", style: "font-weight:600" }, `Cuenta activa: ${active.name}`),
@@ -385,12 +341,9 @@ export async function settingsView(): Promise<View> {
   drawProfilesPanel();
 
   const panels = {
-    profiles: profilesPanel,
+    profiles: h("div", { class: "stack" }, profilesPanel),
     appearance: h("section", { class: "card stack", style: "gap:var(--sp-3)" },
       h("h3", { class: "h2", style: "margin:0" }, "Apariencia y lectura"),
-      toggle("sidebar-dict", "Diccionario en la barra lateral de resumen", "Muestra un buscador rápido del diccionario en la parte superior del panel lateral.", s.sidebarDictionary !== false, (v) => {
-        void update({ sidebarDictionary: v }).then(() => app.refreshInfo());
-      }),
       select("set-theme", "Tema de apariencia", s.theme, [
         ["system", "Según el sistema"],
         ["light", "Claro"],
@@ -422,61 +375,9 @@ export async function settingsView(): Promise<View> {
       toggle("set-strict", "Bloqueo secuencial estricto de ruta", "", s.strictSequence !== false, (v) => void update({ strictSequence: v })),
       toggle("set-accbar", "Barra de caracteres especiales y teclados", "", s.accentBar !== false, (v) => void update({ accentBar: v }))),
 
-    audio: h("section", { class: "card stack", style: "gap:var(--sp-3)" },
-      h("h3", { class: "h2", style: "margin:0" }, "Voz y audición"),
-      toggle("set-tts", "Leer en voz alta al ver la respuesta", "", s.tts, (v) => void update({ tts: v })),
-      number("set-rate", "Velocidad de la voz (50–200 %)", Math.round(s.ttsRate * 100), 50, 200,
-        (v) => update({ ttsRate: v / 100 })),
-      ...voiceRows),
-
-    exams: h("section", { class: "card stack", style: "gap:var(--sp-3)" },
-      h("h3", { class: "h2", style: "margin:0" }, "Exámenes y nivelación"),
-      h("p", { class: "muted", style: "margin:0;font-size:var(--fs-xs)" },
-        "Nivelación: 100 preguntas aleatorias (25 por nivel), sin límite de tiempo. Exámenes individuales por nivel: 50 preguntas aleatorias, 2 horas reloj."),
-      ...(downloaded.length
-        ? downloaded.map((c) =>
-            h("div", { class: "setrow" },
-              h("strong", null, `${c.title} (${langName(c.target_lang)})`),
-              h("div", { class: "row", style: "gap:var(--sp-2);flex-wrap:wrap" },
-                h("a", { class: "btn btn-secondary sm", href: `#/c/${c.slug}/placement` }, "Nivelación (100 · Sin límite)"),
-                ...CEFR_LEVELS.map((lvl) =>
-                  h("a", { class: "btn btn-secondary sm", href: `#/c/${c.slug}/exam/${lvl}?mode=individual` }, `Examen ${lvl} (50 · 2h)`)
-                ))))
-        : [h("p", { class: "muted", style: "margin:0" }, "Descarga un idioma para acceder a nivelación o exámenes individuales por nivel.")])),
-
-    certs: h("section", { class: "card stack", style: "gap:var(--sp-3)" },
-      h("h3", { class: "h2", style: "margin:0" }, "Certificados"),
-      h("div", { class: "setrow" },
-        h("label", { for: "set-student-name", style: "font-weight:600" }, "Nombre en certificados"),
-        h("input", {
-          class: "input",
-          id: "set-student-name",
-          type: "text",
-          value: s.studentName ?? "",
-          placeholder: "Tu nombre completo",
-          onChange: (e: Event) => update({ studentName: (e.target as HTMLInputElement).value }),
-        })),
-      ...(courseExamAndCertData.length
-        ? courseExamAndCertData.map(({ course: c, exams, placement }) => {
-            const fullUnlocked = isFullCourseCertUnlocked(exams, placement);
-            return h("div", { class: "setrow" },
-              h("strong", null, `Certificados · ${c.title}`),
-              h("div", { class: "row", style: "gap:var(--sp-2);flex-wrap:wrap" },
-                ...CEFR_LEVELS.map((lvl) => {
-                  const ok = isLevelCertUnlocked(lvl, exams, placement);
-                  return ok
-                    ? h("a", { class: "btn btn-secondary sm", href: `#/c/${c.slug}/cert/${lvl}` }, `Certificado ${lvl}`)
-                    : h("button", { class: "btn btn-secondary sm", type: "button", disabled: true }, icon("lock", 12), `Certificado ${lvl}`);
-                }),
-                fullUnlocked
-                  ? h("a", { class: "btn btn-primary sm", href: `#/c/${c.slug}/cert` }, "Completo (A1–B2)")
-                  : h("button", { class: "btn btn-secondary sm", type: "button", disabled: true }, icon("lock", 12), "Completo (A1–B2)")));
-          })
-        : [h("p", { class: "muted", style: "margin:0" }, "Descarga un idioma y aprueba sus exámenes o nivelación para desbloquear certificados.")])),
-
     data: h("section", { class: "card stack", style: "gap:var(--sp-3)" },
       h("h3", { class: "h2", style: "margin:0" }, "Datos y copia de seguridad"),
-      h("div", { class: "setrow" },
+      h("div", { class: "setrow desktop-only" },
         h("strong", null, "Atajos de teclado"),
         h("button", {
           class: "btn btn-secondary",
@@ -523,17 +424,15 @@ export async function settingsView(): Promise<View> {
             }
           },
         }, "Borrar los datos de este dispositivo"))),
+    support: h("div"),
   } as Record<SettingsTab, HTMLElement>;
 
-  const tabMeta: [SettingsTab, string][] = [
-    ["profiles", "Cuenta y respaldo"],
-    ["appearance", "Apariencia"],
-    ["practice", "Práctica"],
-    ["audio", "Voz"],
-    ["exams", "Exámenes"],
-    ["certs", "Certificados"],
-    ["data", "Datos"],
-    ["support", "Soporte"],
+  const tabMeta: [SettingsTab, string, string][] = [
+    ["profiles", "Cuenta y respaldo", "gear"],
+    ["appearance", "Apariencia", "sun"],
+    ["practice", "Práctica", "book"],
+    ["data", "Datos", "down"],
+    ["support", "Soporte", "bulb"],
   ];
 
   panels.support = createSupportComposer({
@@ -551,30 +450,12 @@ export async function settingsView(): Promise<View> {
     )
   );
   panels.support = supportWrap;
-    const panelHost = h("div", { class: "stack" }, panels[activeTab]);
-  const tabBar = h("nav", { class: "course-tabs settings-tabs seg", role: "tablist", "aria-label": "Secciones de ajustes" },
-    ...tabMeta.map(([key, label]) => {
-      const btn = h("button", {
-        type: "button",
-        role: "tab",
-        class: "course-tab",
-        "aria-selected": String(key === activeTab),
-        "aria-current": key === activeTab ? "page" : null,
-        onClick: () => {
-          activeTab = key;
-          tabBar.querySelectorAll("button").forEach((b, idx) => {
-            const isSel = tabMeta[idx][0] === activeTab;
-            b.setAttribute("aria-selected", String(isSel));
-            if (isSel) b.setAttribute("aria-current", "page");
-            else b.removeAttribute("aria-current");
-          });
-          panelHost.replaceChildren(panels[activeTab]);
-        },
-      }, label);
-      return btn;
-    }));
-
-  const wrap = h("div", { class: "stack", style: "gap:var(--sp-4)" }, tabBar, panelHost);
-  if (__SYNC__) import("./account").then((m) => wrap.prepend(m.accountCard()));
-  return { title: "Ajustes", el: wrap, back: "/" };
+  const menu = h("nav", { class: "settings-menu", "aria-label": "Secciones de ajustes" },
+    ...tabMeta.map(([key, label, ic]) =>
+      h("a", { href: `#/ajustes?tab=${key}`, "aria-current": key === activeTab ? "page" : null }, icon(ic as "book", 20), label)));
+  const panel = activeTab ? h("div", { class: "stack settings-panel" }, panels[activeTab]) : null;
+  if (__SYNC__ && activeTab === "profiles") import("./account").then((m) => panels.profiles.prepend(m.accountCard()));
+  const wrap = h("div", { class: "settings-layout" }, desktop || !activeTab ? menu : null, panel);
+  const current = tabMeta.find(([key]) => key === activeTab);
+  return { title: !desktop && current ? current[1] : "Ajustes", el: wrap, back: !desktop && activeTab ? "/ajustes" : "/" };
 }

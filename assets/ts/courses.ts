@@ -1,3 +1,5 @@
+import { getFicha } from "./idioma";
+import { recentRank } from "./recent";
 import { app, cap, go, langName, type View } from "./app";
 import {
   downloadCourse,
@@ -13,8 +15,6 @@ import { h, icon, norm, plural, toast } from "./ui";
 import { isDue } from "./srs";
 import type { CourseMeta } from "./types";
 import { isUserSignedIn } from "./gdrive";
-import { loadWikiIndex, sortWikiByUpdatedDesc } from "./wiki-store";
-import { WIKI_CATEGORY_LABELS } from "./wiki-types";
 import { basenjiLogoSvg, langFlag } from "./flags";
 import { confirmDialog, promptDialog } from "./dialogs";
 
@@ -105,6 +105,8 @@ export async function renderList(host: HTMLElement, current?: string) {
     return;
   }
 
+  const rank = recentRank();
+  mine.sort((a, b) => rank(a.slug) - rank(b.slug));
   const summaries = await Promise.all(mine.map((c) => summaryOf(c)));
   const rowsData = mine.map((c, i) => ({
     c,
@@ -116,7 +118,7 @@ export async function renderList(host: HTMLElement, current?: string) {
     class: "input search",
     id: "course-search",
     type: "search",
-    placeholder: "Buscar idioma  ( / )",
+    placeholder: "Buscar idioma",
     "aria-label": "Buscar idioma",
     value: query,
     autocomplete: "off",
@@ -224,10 +226,7 @@ export async function renderList(host: HTMLElement, current?: string) {
               h("span", { class: "ico", "aria-hidden": "true" }, flagVal),
               h("span", { class: "body" },
                 h("span", { class: "title" }, courseName(c)),
-                progressBar(percent(s), `Progreso de ${courseName(c)}`),
-                h("span", { class: "sub deck-stats" },
-                  h("span", null, `${s.learned} de ${s.total} tarjetas`),
-                  h("span", null, `${s.decksDone} de ${s.decks} mazos`))
+                h("span", { class: "sub" }, `${s.decksDone} de ${s.decks} mazos · ${percent(s)} % aprendido`)
               )
             ),
             s.due ? h("span", { class: "badge" }, String(s.due), h("span", { class: "sr-only" }, " para repasar")) : null,
@@ -246,7 +245,8 @@ export async function renderList(host: HTMLElement, current?: string) {
   });
 
   paintRows();
-  host.replaceChildren(head, search, body);
+  const menuBtn = h("button", { type: "button", class: "iconbtn menu-btn", "aria-label": "Abrir menú", onClick: () => window.dispatchEvent(new CustomEvent("basenda:open-menu")) }, "☰");
+  host.replaceChildren(head, h("div", { class: "list-top" }, menuBtn, search), body);
 }
 
 function updateRow(c: CourseMeta, host: HTMLElement, current?: string) {
@@ -486,32 +486,6 @@ export async function storeView(): Promise<View> {
   };
 }
 
-async function buildFeaturedWikiCard(): Promise<HTMLElement | null> {
-  try {
-    const idx = await loadWikiIndex();
-    if (!idx.length) return null;
-    const sorted = sortWikiByUpdatedDesc(idx);
-    const dayIndex = Math.floor(Date.now() / 86_400_000) % sorted.length;
-    const article = sorted[dayIndex] ?? sorted[0];
-    return h("article", { class: "card stack", style: "gap:var(--sp-2)" },
-      h("div", { class: "row", style: "justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--sp-2)" },
-        h("span", { class: "chip-s acc" }, `Wiki · ${WIKI_CATEGORY_LABELS[article.category] ?? article.category}`),
-        h("a", { class: "btn btn-ghost sm", href: "#/wiki" }, "Explorar toda la Wiki")
-      ),
-      h("h3", { class: "h2", style: "margin:0" },
-        h("a", { href: `#/wiki/${article.slug}`, style: "color:inherit;text-decoration:none" }, article.title)
-      ),
-      article.subtitle ? h("p", { class: "kicker", style: "margin:0" }, article.subtitle) : null,
-      h("p", { class: "muted", style: "margin:0;font-size:var(--fs-sm);line-height:1.55" }, article.summary),
-      h("div", { class: "row", style: "justify-content:space-between;align-items:center;margin-top:var(--sp-1)" },
-        h("span", { class: "muted", style: "font-size:var(--fs-xs)" }, `Por ${article.author}`),
-        h("a", { class: "btn btn-secondary sm", href: `#/wiki/${article.slug}` }, "Leer artículo")
-      )
-    );
-  } catch {
-    return null;
-  }
-}
 
 function triggerTopLogin() {
   const topLoginBtn = document.querySelector(".header .profile-pill-btn") as HTMLElement | null;
@@ -526,7 +500,6 @@ export async function homeView(): Promise<View> {
   const signedIn = isUserSignedIn();
   const { items } = await listCourses();
   const systemDownloaded = items.filter((c) => c.downloaded);
-  const wikiCard = await buildFeaturedWikiCard();
 
   if (!signedIn) {
     let landingQuery = "";
@@ -539,7 +512,6 @@ export async function homeView(): Promise<View> {
             h("span", { class: "chip-s acc", style: "align-self:flex-start" }, "Plataforma abierta de aprendizaje de idiomas"),
             h("h2", { class: "lang-title", style: "margin:0;font-size:clamp(1.9rem, 3.6vw, 2.8rem)" }, "Bienvenido a Basenda"),
             h("p", { class: "kicker", style: "margin:0;line-height:1.65;max-width:64ch;font-size:clamp(1rem, 1.3vw, 1.12rem)" },
-              "Explora lenguas del mundo con mazos de 20 tarjetas con lecturas, ejercicios de audición y escritura, repaso espaciado y podcast independiente. Funciona incluso sin conexión."
             ),
             h("div", { class: "row landing-hero-actions", style: "gap:var(--sp-3);flex-wrap:wrap;margin-top:var(--sp-1)" },
               h("button", {
@@ -588,6 +560,7 @@ export async function homeView(): Promise<View> {
       name: courseName(c),
       key: `${norm(courseName(c))} ${c.target_lang.toLowerCase()}`,
     }));
+    const rutas = new Map(await Promise.all(landingIndex.map(async ({ c }) => [c.slug, (await getFicha(c.slug))?.ruta] as const)));
     const langGridHost = h("div", { class: "lang-flag-grid" });
     const renderLanguageGrid = () => {
       const q = norm(landingQuery.trim());
@@ -598,14 +571,7 @@ export async function homeView(): Promise<View> {
       }
       langGridHost.replaceChildren(
         ...filtered.map(({ c, name }) =>
-          h("button", {
-            type: "button",
-            class: "lang-flag-tile",
-            onClick: () => {
-              toast(`Inicia sesión para aprender ${name}`);
-              triggerTopLogin();
-            },
-          },
+          h("a", { class: "lang-flag-tile", href: `idiomas/${rutas.get(c.slug) ?? c.slug}/` },
             h("span", { class: "lang-flag-emoji", "aria-hidden": "true" }, langFlag(c.slug, c.target_lang)),
             h("span", { class: "lang-flag-label" }, name)
           )
@@ -631,7 +597,7 @@ export async function homeView(): Promise<View> {
         h("div", { class: "row between", style: "align-items:flex-end;flex-wrap:wrap;gap:var(--sp-3)" },
           h("div", { class: "stack", style: "gap:var(--sp-1)" },
             h("h3", { class: "h2", style: "margin:0;font-size:clamp(1.35rem, 2.2vw, 1.75rem)" }, "Idiomas disponibles"),
-            h("p", { class: "muted", style: "margin:0;font-size:var(--fs-sm)" }, "Selecciona cualquier idioma para crear tu cuenta y empezar a practicar.")
+            h("p", { class: "muted", style: "margin:0;font-size:var(--fs-sm)" }, "Elige un idioma para conocerlo.")
           ),
           catalogSearch
         ),
@@ -639,12 +605,12 @@ export async function homeView(): Promise<View> {
       )
     );
 
-    const productsBand = h("section", { id: "landing-products-box", class: "landing-band landing-band--wiki" },
+    const productsBand = h("section", { class: "landing-band" },
       h("div", { class: "landing-inner landing-products-centered" },
         h("div", { class: "stack", style: "gap:var(--sp-2);max-width:62ch;margin:0 auto;text-align:center;align-items:center" },
           h("h3", { class: "h2", style: "margin:0;font-size:clamp(1.35rem, 2.2vw, 1.75rem)" }, "Productos de Basenda"),
           h("p", { class: "muted", style: "margin:0;font-size:var(--fs-md);line-height:1.6" },
-            "Explora nuestras herramientas abiertas junto a los cursos de idiomas: Diccionario, Podcast independiente y Wiki lingüística."
+            "Explora nuestro diccionario abierto junto a los cursos de idiomas."
           )
         ),
         h("div", { class: "landing-grid-3 landing-products-grid" },
@@ -660,26 +626,22 @@ export async function homeView(): Promise<View> {
           ),
           h("div", { class: "landing-pillar landing-product-card" },
             h("span", { class: "chip-s acc" }, "Producto · Audio"),
-            h("strong", { style: "font-size:var(--fs-lg)" }, "Podcast de Basenda"),
             h("span", { class: "muted", style: "font-size:var(--fs-sm);line-height:1.6" },
               "Episodios y conversaciones en audio para entrenar el oído, conocer contextos y acompañar tu estudio diario."
             ),
             h("div", { style: "margin-top:auto;padding-top:var(--sp-3)" },
-              h("a", { class: "btn btn-primary sm", href: "#/podcast" }, "Ir al Podcast")
             )
           ),
           h("div", { class: "landing-pillar landing-product-card" },
             h("span", { class: "chip-s ok" }, "Producto · Consulta"),
-            h("strong", { style: "font-size:var(--fs-lg)" }, "Wiki de Basenda"),
             h("span", { class: "muted", style: "font-size:var(--fs-sm);line-height:1.6" },
               "Guías gramaticales, notas de lectura y referencias de consulta rápida para profundizar en cada lengua."
             ),
             h("div", { style: "margin-top:auto;padding-top:var(--sp-3)" },
-              h("a", { class: "btn btn-secondary sm", href: "#/wiki" }, "Ir a la Wiki")
             )
           )
         ),
-        h("div", { class: "landing-wiki-featured-wrap" }, wikiCard)
+        null
       )
     );
 
@@ -710,7 +672,6 @@ export async function homeView(): Promise<View> {
           ),
           h("a", { class: "btn btn-primary", href: "#/store" }, icon("down", 16), "Ir a Store")
         ),
-        wikiCard,
         shortcutHint()
       ),
     };
@@ -737,7 +698,11 @@ export async function homeView(): Promise<View> {
     .map((r) => h("a", { class: "btn btn-secondary", href: `#/c/${r.c.slug}/review` }, `${courseName(r.c)}: ${r.s.due} por repasar`));
   return {
     title: "Inicio",
-    el: h("div", { class: "stack" }, hero, others.length ? h("div", { class: "row" }, ...others) : null, wikiCard, shortcutHint()),
+    el: h("div", { class: "stack" },
+      hero,
+      others.length ? h("div", { class: "stack" }, h("h3", { class: "h2" }, "Otros repasos pendientes"), ...others) : null,
+      shortcutHint()
+    ),
   };
 }
 

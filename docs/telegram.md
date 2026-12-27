@@ -20,7 +20,6 @@ Dentro de Telegram la app se adapta sola; fuera de Telegram no cambia nada (el S
 |---|---|
 | `c_fr` | el curso `fr` (`/c/fr`) |
 | `r_fr` | el repaso del curso `fr` |
-| `store`, `podcast`, `wiki`, `stats`, `settings`, `dictionary` | esa sección |
 
 Ejemplo: `https://t.me/TuBot/app?startapp=c_fr`. Solo se admiten `A-Z a-z 0-9 _ -` y el enlace se aplica una vez por sesión.
 

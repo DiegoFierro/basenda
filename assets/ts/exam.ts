@@ -1,4 +1,3 @@
-import { interruptPodcastForStudy } from "./podcast";
 import { app, go, langName, type View } from "./app";
 import { courseName } from "./courses";
 import { missingView } from "./course";
@@ -340,7 +339,6 @@ export async function levelExamView(
   rawLevel: string,
   opts?: { mode?: "course" | "individual" }
 ): Promise<View> {
-  interruptPodcastForStudy();
   const meta = await getCourse(slug);
   if (!meta?.downloaded) return missingView();
   const level: CefrLevel = CEFR_LEVELS.includes(rawLevel as CefrLevel) ? (rawLevel as CefrLevel) : "A1";
@@ -445,7 +443,7 @@ export async function levelExamView(
 }
 
 export async function placementExamView(slug: string): Promise<View> {
-  interruptPodcastForStudy();
+  
   const meta = await getCourse(slug);
   if (!meta?.downloaded) return missingView();
   const allCards = await getUnifiedCards(slug);

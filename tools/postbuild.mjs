@@ -87,6 +87,7 @@ const csp = [
   "img-src 'self' data:",
   "connect-src 'self' https://*.supabase.co",
   "worker-src 'self'",
+  "frame-src https://www.openstreetmap.org",
   "manifest-src 'self'",
   "base-uri 'self'",
   "form-action 'self'",

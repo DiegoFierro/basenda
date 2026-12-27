@@ -1,0 +1,3 @@
+{{ range $slug, $d := os.ReadFile "static/collections/idiomas.json" | transform.Unmarshal }}
+  {{ $.AddPage (dict "path" $d.ruta "title" $d.nombre "params" (dict "code" $slug)) }}
+{{ end }}

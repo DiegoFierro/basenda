@@ -27,9 +27,9 @@ export const DEFAULT_MAILTO_PRESETS: MailtoPreset[] = [
     template: "Pasos para reproducir el problema:\n1. \n2. \n\nResultado esperado:\n",
   },
   {
-    id: "audio-podcast",
-    label: "Problema con audio o podcast",
-    subject: "[Audio / Podcast] Consulta sobre reproducción o episodios",
+    id: "audio",
+    label: "Problema con audio",
+    subject: "[Audio] Consulta sobre reproducción",
     placeholder: "Indica el episodio o serie afectada...",
     template: "Episodio o serie afectada:\nDescripción del inconveniente:\n",
   },

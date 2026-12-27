@@ -10,7 +10,7 @@ const currentSlug = () => location.hash.match(/^#\/c\/([\w-]+)/)?.[1] ?? (() => 
 
 interface Cmd { label: string; hint?: string; run: () => void }
 async function commands(): Promise<Cmd[]> {
-  const out: Cmd[] = [{ label: "Inicio", hint: "g c", run: () => go("/") }, { label: "Podcast", hint: "g p", run: () => go("/podcast") }, { label: "Soporte por correo", run: () => go("/ajustes?tab=support") }, { label: "Estadísticas generales", hint: "g e", run: () => go("/stats") }, { label: "Ajustes", hint: "g a", run: () => go("/ajustes") }, { label: "Ayuda", run: () => location.assign("ayuda/") },
+  const out: Cmd[] = [{ label: "Inicio", hint: "g c", run: () => go("/") }, { label: "Soporte por correo", run: () => go("/ajustes?tab=support") }, { label: "Estadísticas generales", hint: "g e", run: () => go("/stats") }, { label: "Ajustes", hint: "g a", run: () => go("/ajustes") }, { label: "Ayuda", run: () => location.assign("ayuda/") },
     { label: "Ver atajos de teclado", hint: "?", run: showHelp },
     { label: document.documentElement.dataset.theme === "dark" ? "Cambiar a tema claro" : "Cambiar a tema oscuro", run: async () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; app.settings.theme = next; applyTheme(next); await saveSettings(app.settings); } }];
   for (const c of (await listCourses()).items.filter((x) => x.downloaded)) {

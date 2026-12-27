@@ -77,7 +77,7 @@ export function saveProfiles(list: LocalProfile[]): void {
 
 export function getSignedInProfileId(): string | null {
   try {
-    const id = sessionStorage.getItem(SESSION_ACTIVE_KEY);
+    const id = localStorage.getItem(SESSION_ACTIVE_KEY);
     if (!id) return null;
     const all = loadProfiles();
     return all.some((p) => p.id === id) ? id : null;
@@ -106,9 +106,9 @@ export function getActiveProfile(): LocalProfile {
 export function setActiveProfileId(id: string | null): void {
   try {
     if (!id) {
-      sessionStorage.removeItem(SESSION_ACTIVE_KEY);
+      localStorage.removeItem(SESSION_ACTIVE_KEY);
     } else {
-      sessionStorage.setItem(SESSION_ACTIVE_KEY, id);
+      localStorage.setItem(SESSION_ACTIVE_KEY, id);
     }
   } catch {
     // sin almacenamiento

@@ -1,5 +1,5 @@
 /* Service worker de Basenda: shell y colecciones disponibles sin conexión. */
-const CACHE = "basenda-v2";
+const CACHE = "basenda-v4";
 const SHELL_ASSETS = [
   "./",
   "./manifest.webmanifest",
@@ -22,6 +22,12 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+// La primera visita carga los archivos antes de que el service worker actúe: la página pide guardarlos.
+self.addEventListener("message", (e) => {
+  const urls = e.data && e.data.cache;
+  if (Array.isArray(urls)) e.waitUntil(caches.open(CACHE).then((c) => Promise.all(urls.map((u) => c.add(u).catch(() => null)))));
+});
+
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
@@ -29,16 +35,7 @@ self.addEventListener("fetch", (e) => {
   const ok = url.origin === location.origin || url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
   if (!ok) return;
 
-  if (url.origin === location.origin && url.pathname.includes("/wiki/")) {
-    e.respondWith(
-      fetch(req, { cache: "no-store" }).catch(
-        () => new Response("Sin conexión", { status: 503, statusText: "Offline" })
-      )
-    );
-    return;
-  }
-
-  if (url.origin === location.origin && (url.pathname.includes("/collections/") || url.pathname.includes("/podcast/"))) {
+    if (url.origin === location.origin && url.pathname.includes("/collections/")) {
     const isChunk = url.pathname.includes("/chunk-");
     e.respondWith(
       caches.open(CACHE).then(async (cache) => {
@@ -79,11 +76,11 @@ self.addEventListener("fetch", (e) => {
         })
         .catch(() => null);
 
-      if (hit) {
+      if (hit && req.mode !== "navigate") {
         e.waitUntil(net);
         return hit;
       }
-      const res = await net;
+      const res = (await net) || hit;
       if (res) return res;
       if (req.mode === "navigate") {
         const home = await cache.match(new URL("./", self.registration.scope).href);

@@ -1,18 +1,17 @@
+import { rememberRecent } from "./recent";
 import { app, applyAppearance, type View } from "./app";
 import { basenjiIconSvg } from "./flags";
 import { dictionaryView } from "./dictionary";
 import { courseView, deckView, infoPane } from "./course";
 import { homeView, renderList, storeView } from "./courses";
 import { levelExamView, placementExamView } from "./exam";
-import { getCourse, getSettings, invalidateCoursesCache, listCourses } from "./store";
+import { getCourse, getSettings, invalidateCoursesCache, listCourses, saveSettings } from "./store";
 import { initShortcuts, openPalette } from "./shortcuts";
 import { sessionView } from "./study";
 import { settingsView } from "./settings";
 import { statsView } from "./statsview";
 import { unitView } from "./unit";
 import { certificateView } from "./certificate";
-import { wikiEntryView, wikiHomeView } from "./wiki";
-import { createMiniPodcastBar, interruptPodcastForStudy, podcastView } from "./podcast";
 import { h, icon, skeletons, toast } from "./ui";
 import { getActiveProfile, getSignedInProfile, isUserSignedIn, loadProfiles, logoutActiveProfile, switchActiveProfile } from "./gdrive";
 import type { LocalProfile } from "./profiles";
@@ -377,8 +376,6 @@ function renderHeaderMenuItems(items: MenuEntry[], ariaLabel: string) {
 function renderVisitorMobileMenu(r: R) {
   const items: MenuEntry[] = [
     ...(r.name !== "home" ? [{ label: "Inicio", href: "#/" }] : []),
-    { label: "Podcast", href: "#/podcast" },
-    { label: "Wiki", href: "#/wiki" },
     "sep",
     {
       label: isDarkTheme() ? "Cambiar a modo claro" : "Cambiar a modo oscuro",
@@ -449,12 +446,17 @@ function paintProfileBtn() {
 }
 paintProfileBtn();
 window.addEventListener("basenda:profile-changed", () => paintProfileBtn());
+function isStandaloneApp(): boolean {
+  try {
+    return window.matchMedia("(display-mode: standalone)").matches || (navigator as any).standalone === true;
+  } catch { return false; }
+}
 function syncLandingBodyClass(routeName?: string) {
   const rName = routeName ?? parse().name;
   const visitor = !isUserSignedIn();
   document.body.classList.toggle("is-landing", visitor);
   document.body.classList.toggle("is-home-landing", visitor && rName === "home");
-  document.body.classList.toggle("is-podcast-view", rName === "podcast");
+  document.body.classList.toggle("is-standalone-app", isStandaloneApp());
 }
 syncLandingBodyClass();
 window.addEventListener("basenda:profile-changed", () => syncLandingBodyClass());
@@ -469,11 +471,44 @@ const shell = h("div", { class: "shell" }, drawerBackdrop, listPane, main, info)
 const tabbar = h("nav", { class: "tabbar", "aria-label": "Principal" });
 const fabStack = h("div", { class: "fab-stack", "aria-label": "Acciones rápidas" },
   h("a", { class: "fab", href: "#/diccionario", title: "Diccionario", "aria-label": "Abrir diccionario" }, icon("cards", 20)),
-  h("a", { class: "fab", href: "#/podcast", title: "Podcast", "aria-label": "Abrir podcast" }, icon("ear", 20)),
   h("a", { class: "fab fab-primary", href: "#/store", title: "Explorar cursos", "aria-label": "Explorar cursos" }, "+")
 );
-const appFrame = h("div", { class: "app-frame" }, shell, createMiniPodcastBar(), fabStack, tabbar);
+const appFrame = h("div", { class: "app-frame" }, shell, fabStack, tabbar);
 root.append(appFrame);
+
+const isDesktop = matchMedia("(min-width: 1024px)");
+isDesktop.addEventListener("change", () => { if (!STUDY_ROUTES.has(parse().name)) void route(); });
+// Si en otra pestaña se cambia de cuenta o se cierra la sesión, esta se actualiza.
+window.addEventListener("storage", (e) => { if (e.key === "basenda:session_active_profile:v1") location.reload(); });
+
+/** Menú lateral de escritorio, al estilo de Telegram. */
+function openSideMenu() {
+  const me = getSignedInProfile();
+  if (!me) return openProfileSwitcher();
+  const dlg = h("dialog", { class: "side-menu", "aria-label": "Menú" }) as HTMLDialogElement;
+  const close = () => { dlg.close(); dlg.remove(); };
+  const item = (label: string, ic: string, href: string) => h("a", { class: "side-item", href, onClick: close }, icon(ic as "book", 20), label);
+  dlg.append(
+    h("div", { class: "side-head" },
+      h("span", { class: "side-avatar", style: `background:${me.color}` }, me.name.charAt(0).toUpperCase()),
+      h("strong", null, me.name)),
+    h("button", { type: "button", class: "side-item", onClick: () => { close(); openProfileSwitcher(); } }, h("span", { class: "tab-avatar", style: `background:${me.color}` }, me.name.charAt(0).toUpperCase()), "Cambiar o crear cuenta"),
+    item("Cursos", "book", "#/"),
+    item("Estadísticas", "chart", "#/stats"),
+    item("Ajustes", "gear", "#/ajustes"),
+    h("label", { class: "side-item" }, icon("moon", 20), h("span", { class: "grow" }, "Modo noche"),
+      h("input", { type: "checkbox", checked: isDarkTheme() ? true : null, onChange: async () => {
+        app.settings.theme = toggleVisitorTheme();
+        await saveSettings(app.settings);
+        applyAppearance(app.settings);
+      } })),
+    h("a", { class: "side-foot", href: "acerca/" }, "Basenda · Acerca de"));
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
+  dlg.addEventListener("cancel", () => dlg.remove());
+  document.body.append(dlg);
+  dlg.showModal();
+}
+window.addEventListener("basenda:open-menu", openSideMenu);
 
 let drawerOpen = false;
 function openDrawer() {
@@ -540,13 +575,10 @@ function parse(): R {
   if ((m = p.match(/^\/c\/([\w-]+)\/practice\/d\/(\d+)$/))) return { name: "practice", slug: m[1], n: +m[2] };
   if ((m = p.match(/^\/c\/([\w-]+)\/tema\/([^/]+)$/))) return { name: "theme", slug: m[1], topic: decodeURIComponent(m[2]) };
   if ((m = p.match(/^\/c\/([\w-]+)\/practice\/difficult$/))) return { name: "difficult", slug: m[1] };
-  if ((m = p.match(/^\/c\/([\w-]+)\/(review|cards|stats)$/))) return { name: m[2], slug: m[1] };
+  if ((m = p.match(/^\/c\/([\w-]+)\/(review|cards|stats|info)$/))) return { name: m[2], slug: m[1] };
   if ((m = p.match(/^\/diccionario\/([\w-]+)$/))) return { name: "dictionary", slug: m[1] };
   if (p === "/diccionario") return { name: "dictionary" };
   if ((m = p.match(/^\/c\/([\w-]+)$/))) return { name: "course", slug: m[1] };
-  if ((m = p.match(/^\/wiki\/([\w-]+)$/))) return { name: "wiki-entry", slug: m[1] };
-  if (p === "/wiki") return { name: "wiki" };
-  if (p === "/podcast") return { name: "podcast" };
   if (p === "/store") return { name: "store" };
   if (p === "/stats") return { name: "stats" };
   if (p === "/ajustes" || p.startsWith("/ajustes?")) return { name: "settings" };
@@ -561,10 +593,12 @@ async function route() {
   cleanup?.(); cleanup = undefined;
   const r = parse();
   syncLandingBodyClass(r.name);
-  if (r.slug) { lastSlug = r.slug; try { localStorage.setItem("basenda:last", r.slug); } catch { /* sin almacenamiento */ } }
+  if (r.slug) { lastSlug = r.slug; try { localStorage.setItem("basenda:last", r.slug); rememberRecent(r.slug); } catch { /* sin almacenamiento */ } }
   closeDrawer();
   shell.classList.toggle("is-open", r.name !== "home");
   document.body.classList.remove("focus");
+  document.body.dataset.route = r.name;
+  document.body.classList.toggle("studying", STUDY_ROUTES.has(r.name));
   content.scrollTop = 0;
   listPane.scrollTop = 0;
   info.scrollTop = 0;
@@ -581,14 +615,10 @@ async function route() {
     };
 
     if (STUDY_ROUTES.has(r.name)) {
-      interruptPodcastForStudy();
-    }
+      }
 
     v = r.name === "dictionary" ? await dictionaryView(r.slug)
       : r.name === "cards" ? await dictionaryView(r.slug)
-      : r.name === "wiki-entry" ? await wikiEntryView(r.slug!)
-      : r.name === "wiki" ? await wikiHomeView()
-      : r.name === "podcast" ? await podcastView()
       : r.name === "lessons" ? await requireAuth("Inicia sesión para ver las cursos de tu cuenta", () => courseView(r.slug!))
       : r.name === "placement" ? await requireAuth("Inicia sesión para realizar la prueba de nivel", () => placementExamView(r.slug!))
       : r.name === "exam" ? await requireAuth("Inicia sesión para rendir exámenes", () => levelExamView(r.slug!, r.level!, { mode: r.mode }))
@@ -602,9 +632,11 @@ async function route() {
       : r.name === "difficult" ? await requireAuth("Inicia sesión para practicar difíciles", () => sessionView(r.slug!, { mode: "practice", difficult: true }))
       : r.name === "deck" ? await requireAuth("Inicia sesión para acceder a tus cursos", () => deckView(r.slug!, r.n!))
       : r.name === "stats" ? await requireAuth("Inicia sesión para ver tus estadísticas", () => statsView(r.slug))
+      : r.name === "info" ? await requireAuth("Inicia sesión para acceder a tus cursos", () => courseView(r.slug!, true))
       : r.name === "course" ? await requireAuth("Inicia sesión para acceder a tus cursos", () => courseView(r.slug!))
       : r.name === "store" ? await requireAuth("Inicia sesión para acceder a Store", () => storeView())
       : r.name === "settings" ? await requireAuth("Inicia sesión para gestionar los ajustes de tu cuenta", () => settingsView())
+      : isUserSignedIn() ? (isDesktop.matches ? { title: "Cursos", el: h("p", { class: "pick-course" }, "Elige un curso para comenzar a aprender") } : await chatListView())
       : await homeView();
   } catch (e) {
     console.error(e);
@@ -613,9 +645,10 @@ async function route() {
   if (my !== token) { v.cleanup?.(); return; }
   cleanup = v.cleanup;
   document.body.classList.toggle("focus", !!v.focus);
-  titleEl.textContent = v.title;
+  if (v.head) titleEl.replaceChildren(v.head); else titleEl.textContent = v.title;
   document.title = `${v.title} · Basenda`;
   backEl.setAttribute("href", "#" + (v.back ?? "/"));
+  if (r.slug && (r.name === "stats" || r.name === "cards")) backEl.setAttribute("href", `#/c/${r.slug}/info`);
   setNativeBack(r.name === "home" ? null : (v.back ?? "/")); // botón Atrás de Telegram
   closingConfirmation(STUDY_ROUTES.has(r.name)); // no perder una sesión de estudio a medias
   actionsEl.replaceChildren(...(v.actions ?? []));
@@ -631,10 +664,17 @@ async function route() {
     }
   }
   info.replaceChildren(...(v.info ? [v.info] : []));
+  if (r.name === "course") requestAnimationFrame(() => v.el.querySelector(".node.is-current")?.scrollIntoView({ block: "center" }));
   closeHeaderMenu();
   void drawNav(r);
   void renderList(listPane, r.slug);
   if (!v.focus) main.focus({ preventScroll: true });
+}
+
+async function chatListView(): Promise<View> {
+  const el = h("div", { class: "home-chats" });
+  await renderList(el);
+  return { title: "Cursos", el };
 }
 
 function buildSiteFooter(): HTMLElement {
@@ -644,7 +684,6 @@ function buildSiteFooter(): HTMLElement {
       h("strong", { style: "font-size:var(--fs-md)" }, "Basenda")
     ),
     h("p", { class: "muted", style: "margin:0;font-size:var(--fs-xs);line-height:1.6;max-width:34ch" },
-      "Plataforma abierta para aprender idiomas con cursos de 20 tarjetas con lecturas, podcast independiente y repaso espaciado sin conexión."
     )
   );
 
@@ -652,8 +691,6 @@ function buildSiteFooter(): HTMLElement {
     h("strong", { class: "site-footer-heading" }, "Explorar"),
     h("a", { class: "site-footer-link", href: "#/" }, "Inicio"),
     h("a", { class: "site-footer-link", href: "#/diccionario" }, "Diccionario"),
-    h("a", { class: "site-footer-link", href: "#/podcast" }, "Podcast"),
-    h("a", { class: "site-footer-link", href: "#/wiki" }, "Wiki")
   );
 
   const infoCol = h("div", { class: "site-footer-col" },
@@ -716,9 +753,9 @@ async function drawNav(r: R) {
 
   const showHomeLink = signedIn || r.name !== "home";
   const desktopLinks: [string, string, string, boolean][] = [
-    ...(showHomeLink ? [["#/", "Inicio", "route", r.name === "home"] as [string, string, string, boolean]] : []),
-    ["#/wiki", "Wiki", "book", r.name === "wiki" || r.name === "wiki-entry"],
-  ];
+    ...(showHomeLink ? [["#/", signedIn ? "Cursos" : "Inicio", "route", r.name === "home"] as [string, string, string, boolean]] : []),
+    ...(signedIn ? [] : [["#/diccionario", "Diccionario", "cards", r.name === "dictionary"] as [string, string, string, boolean]]),
+      ];
   desktopNav.replaceChildren(
     ...desktopLinks.map(([href, label, ic, active]) =>
       h("a", {
@@ -756,14 +793,12 @@ async function drawNav(r: R) {
 
   const tabs: [string, string, string, boolean][] = signedIn
     ? [
-        ["#/", "Inicio", "route", ["home", "course", "deck"].includes(r.name)],
-        ["#/wiki", "Wiki", "book", r.name === "wiki" || r.name === "wiki-entry"],
-        ["#/ajustes", "Ajustes", "gear", r.name === "settings"],
+        ["#/", "Cursos", "book", ["home", "course", "info", "deck"].includes(r.name)],
+                ["#/ajustes", "Ajustes", "gear", r.name === "settings"],
       ]
     : [
         ["#/", "Inicio", "route", r.name === "home"],
-        ["#/wiki", "Wiki", "book", r.name === "wiki" || r.name === "wiki-entry"],
-      ];
+              ];
   tabbar.replaceChildren(...tabs.map(([href, label, ic, active]) =>
     h("a", {
       href,
@@ -772,6 +807,14 @@ async function drawNav(r: R) {
     },
       h("span", { class: "tabbar-ico" }, icon(ic as "book", 20)),
       h("span", { class: "tabbar-lbl" }, label))));
+
+  if (signedIn) {
+    const me = getSignedInProfile();
+    tabbar.append(h("a", { href: "#/", "aria-label": "Perfil", onClick: (e: Event) => { e.preventDefault(); openProfileSwitcher(); } },
+      h("span", { class: "tabbar-ico" }, h("span", { class: "tab-avatar", style: `background:${me?.color ?? "var(--c-accent)"}` }, me?.name.charAt(0).toUpperCase() ?? "P")),
+      h("span", { class: "tabbar-lbl" }, "Perfil")));
+  }
+  fabStack.firstElementChild?.setAttribute("href", r.slug ? `#/diccionario/${r.slug}` : "#/diccionario");
 
   syncFooter();
 }
@@ -797,5 +840,16 @@ app.refreshInfo = async () => { const s = parse().slug; if (s && !document.body.
   if (__SYNC__) import("./sync").then((m) => m.init()).catch(() => { /* sin sincronización */ });
   await route();
   const sw = root.dataset.sw;
-  if ("serviceWorker" in navigator && sw && location.protocol !== "file:") navigator.serviceWorker.register(sw).catch(() => { /* sin SW */ });
+  if (location.port === "1313" && "serviceWorker" in navigator) {
+    // Desarrollo con `hugo server`: sin caché, para ver siempre los últimos cambios.
+    void navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => void r.unregister()));
+  } else if ("serviceWorker" in navigator && sw && location.protocol !== "file:") navigator.serviceWorker.register(sw).catch(() => { /* sin SW */ });
+  if (location.port !== "1313" && "serviceWorker" in navigator && sw) {
+    void navigator.serviceWorker.ready.then((reg) => {
+      const own = [...document.querySelectorAll<HTMLScriptElement | HTMLLinkElement>('script[src], link[rel="stylesheet"]')]
+        .map((el) => ("src" in el ? el.src : el.href))
+        .filter((u) => u.startsWith(location.origin));
+      reg.active?.postMessage({ cache: own });
+    });
+  }
 })();

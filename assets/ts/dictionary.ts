@@ -1,3 +1,5 @@
+import { isUserSignedIn } from "./gdrive";
+import { rememberRecent, recentRank } from "./recent";
 import { app, langName, type View } from "./app";
 import { courseName } from "./courses";
 import { getDictionaryCardsForCourse, listCourses, type DictionaryEntry } from "./store";
@@ -8,6 +10,10 @@ import { empty, h, icon, iconBtn, norm, plural, skeletons, toast } from "./ui";
 const PAGE = 60;
 
 export async function dictionaryView(slug?: string): Promise<View> {
+  if (!isUserSignedIn() && !navigator.onLine) {
+    window.addEventListener("online", () => app.rerender(), { once: true });
+    return { title: "Diccionario", back: "/", info: null, el: h("p", { class: "card" }, "Sin iniciar sesión, el diccionario solo funciona con conexión a internet.") };
+  }
   const isOffline = typeof navigator !== "undefined" && !navigator.onLine;
   let entries: DictionaryEntry[] = [];
   let courseTitle = "Diccionario";
@@ -19,6 +25,8 @@ export async function dictionaryView(slug?: string): Promise<View> {
     try {
       const res = await listCourses();
       availableCourses = (res.items ?? []).filter((c) => !c.under_construction && (!isOffline || c.downloaded));
+      const rank = recentRank("basenda:dicts");
+      availableCourses.sort((a, b) => rank(a.slug) - rank(b.slug));
       selectedSlug = availableCourses[0]?.slug ?? "";
     } catch {
       availableCourses = [];
@@ -43,6 +51,7 @@ export async function dictionaryView(slug?: string): Promise<View> {
       offlineBlocked = false;
       return;
     }
+    rememberRecent(targetSlug, "basenda:dicts");
     try {
       const res = await getDictionaryCardsForCourse(targetSlug);
       courseTitle = res.title;
@@ -188,8 +197,7 @@ export async function dictionaryView(slug?: string): Promise<View> {
     el: h("div", { class: "stack" },
       h("div", { class: "card stack", style: "gap:var(--sp-2)" },
         h("div", { class: "row between wrap", style: "gap:var(--sp-2)" },
-          h("h2", { class: "h2", style: "margin:0" }, slug ? `Diccionario · ${courseTitle}` : "Diccionario"),
-          slug ? h("a", { class: "btn btn-secondary sm", href: "#/diccionario" }, "Cambiar idioma") : null),
+          h("h2", { class: "h2", style: "margin:0" }, slug ? `Diccionario · ${courseTitle}` : "Diccionario")),
         h("p", { class: "muted", style: "margin:0;font-size:var(--fs-sm)" },
           isOffline
             ? "Modo sin conexión: solo se muestran los diccionarios de los idiomas descargados en este dispositivo."

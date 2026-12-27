@@ -397,7 +397,9 @@ export async function removeProfileAndDb(profileId: string): Promise<boolean> {
   if (profileId === getActiveProfileId()) {
     const list = loadProfiles();
     const fallback = list.find((p) => p.id !== profileId);
-    if (fallback) {
+    if (fallback?.pinHash) {
+      await logoutActiveProfile();
+    } else if (fallback) {
       await switchActiveProfile(fallback.id);
     }
   }

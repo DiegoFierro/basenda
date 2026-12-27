@@ -59,7 +59,7 @@ export function launchParam(hash: string, name: string): string | null {
   return null;
 }
 
-const START_ROUTES: Record<string, string> = { store: "/store", podcast: "/podcast", wiki: "/wiki", stats: "/stats", settings: "/ajustes", dictionary: "/diccionario" };
+const START_ROUTES: Record<string, string> = { store: "/store", stats: "/stats", settings: "/ajustes", dictionary: "/diccionario" };
 
 /** Enlace directo `t.me/<bot>/<app>?startapp=<param>` → ruta de la app. Solo admite A-Z a-z 0-9 _ -. */
 export function routeFromStartParam(param?: string | null): string | null {

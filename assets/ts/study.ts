@@ -1,6 +1,5 @@
 import { loadManualLessonFile } from "./lessons";
 import { inTopic, TOPICS } from "./topics";
-import { interruptPodcastForStudy } from "./podcast";
 /* Sesiones: estudio de un curso, repaso por vencimiento y práctica libre. Modo concentración, teclado completo, deshacer. */
 import { app, go, langName, type View } from "./app";
 import { gradeWrite, hint, options, proximityCheck, seedOf, shuffle, type Verdict } from "./grade";
@@ -26,7 +25,7 @@ export type Kind =
 const SKILL_LABEL: Record<Skill, string> = { quiz: "Quiz", listen: "Audición", match: "Unir parejas", write: "Escritura" };
 
 export async function sessionView(slug: string, kind: Kind): Promise<View> {
-  interruptPodcastForStudy();
+  
   const meta = await getCourse(slug);
   if (!meta?.downloaded) return missingView();
   const [cards, decks, notesArr, srs, cog, spec, voice] = await Promise.all([

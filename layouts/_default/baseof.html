@@ -4,8 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{{ if .IsHome }}{{ site.Title }} · Aprende idiomas a tu ritmo{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
-  <meta name="description" content="{{ site.Params.description }}">
-  <meta name="theme-color" content="{{ site.Params.themeColor }}">
+  {{ $desc := site.Params.description }}{{ if eq .Section "idiomas" }}{{ $desc = printf "Aprende %s en Basenda." .Title }}{{ end }}
+  <meta name="description" content="{{ $desc }}">
+  <meta property="og:title" content="{{ .Title }}">
+  <meta property="og:description" content="{{ $desc }}">
+  <meta property="og:url" content="{{ .Permalink }}">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#f6f7fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0c15" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="dark light">
   <link rel="manifest" href="{{ "manifest.webmanifest" | relURL }}">
   <link rel="icon" href="{{ "icon.svg" | relURL }}" type="image/svg+xml">
   <link rel="apple-touch-icon" href="{{ "icon.svg" | relURL }}">

@@ -9,7 +9,6 @@ import { speak, hasVoice } from "./tts";
 import { h, icon, iconBtn } from "./ui";
 import { courseName } from "./courses";
 import { missingView } from "./course";
-import { interruptPodcastForStudy } from "./podcast";
 import type { Card, CefrLevel, ClozeItem, HighlightMode, ManualLessonSpec } from "./types";
 
 type InlineSegment =
@@ -57,7 +56,7 @@ function parseManualSegments(text: string): InlineSegment[] {
 }
 
 export async function unitView(slug: string, lessonNum = 1): Promise<View> {
-  interruptPodcastForStudy();
+  
   const meta = await getCourse(slug);
   if (!meta) return missingView();
 

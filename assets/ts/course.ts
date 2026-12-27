@@ -1,13 +1,14 @@
+import { confirmWithPassword, coverStyle, deleteCourseForAccount, getFicha, sharePreview } from "./idioma";
 import { buildSidebarDictionaryWidget } from "./dictionary";
 import { app, go, langName, type View } from "./app";
 import { courseName, getCourseFlag } from "./courses";
 import { langFlag } from "./flags";
-import { decksOf, deckStatus, dismissPlacementPrompt, getUnifiedCards, getCourse, getCourseExamCooldownRemaining, getDecks, getLevelExams, getPlacementExam, getSrs, isPlacementPromptDismissed, loadSession, removeCourse, resetCourse } from "./store";
+import { decksOf, deckStatus, dismissPlacementPrompt, getUnifiedCards, getCourse, getCourseExamCooldownRemaining, getDecks, getLevelExams, getPlacementExam, getSrs, isPlacementPromptDismissed, loadSession, resetCourse, saveSettings } from "./store";
 import { isFullCourseCertUnlocked, isLevelCertUnlocked } from "./certificate";
 import { completion, forecast } from "./stats";
 import { empty, h, icon, plural, toast } from "./ui";
 import { isDue, stageOf } from "./srs";
-import { hasVoice, speak, stopSpeaking } from "./tts";
+import { getVoicesForLang, hasVoice, speak, stopSpeaking } from "./tts";
 import { getLevelForDeck, loadAllManualLessonsForLevel } from "./lessons";
 import { inTopic, TOPICS } from "./topics";
 import { CEFR_LEVELS, type Card, type CefrLevel } from "./types";
@@ -37,7 +38,7 @@ export async function missingView(): Promise<View> {
 
 const STATUS = { completed: ["ok", "Completado"], available: ["acc", "Siguiente"], locked: ["", "Bloqueado"] } as const;
 
-export async function courseView(slug: string): Promise<View> {
+export async function courseView(slug: string, profile = false): Promise<View> {
   const meta = await getCourse(slug);
   if (!meta) return missingView();
   const name = courseName(meta);
@@ -126,6 +127,7 @@ export async function courseView(slug: string): Promise<View> {
     activeLevels.map(([lvl]) => loadAllManualLessonsForLevel(slug, lvl, order.length))
   );
   const pathSections: HTMLElement[] = [];
+  const examRows: HTMLElement[] = [];
   for (let li = 0; li < activeLevels.length; li++) {
     const [lvl, deckNumbers] = activeLevels[li];
     const levelLessonsList = lessonsByLevel[li];
@@ -141,37 +143,18 @@ export async function courseView(slug: string): Promise<View> {
       const headingText = lessonTitle && lessonTitle !== `Mazo ${n}` && lessonTitle !== `Curso ${n}`
         ? `Mazo ${n} · ${lessonTitle}`
         : `Mazo ${n}`;
-      const sampleWords = list.slice(0, 3).map((c) => c.tgt[0]).join(", ");
-      const body = h("div", { class: "meta" },
-        h("div", { class: "node-card-top" },
-          h("b", null, headingText),
-          hasLesson ? h("span", { class: "chip-s" }, icon("book", 12), "Lección") : null
-        ),
-        h("span", null, `${plural(list.length, "tarjeta", "tarjetas")}${sampleWords ? ` · ${sampleWords}…` : ""}`)
-      );
-      const chip = h("span", { class: "chip-s " + cls }, st === "locked" ? icon("lock", 12) : st === "completed" ? icon("check", 12) : null, resumed ? "En curso" : label);
-      const footerActions = st === "locked"
-        ? h("span", { class: "muted", style: "font-size:var(--fs-xs)" }, "Completa el mazo anterior para desbloquear")
-        : h("div", { class: "node-card-foot" },
-            h("span", { class: "node-card-cta" }, "Abrir mazo"),
-            hasLesson
-              ? h("a", {
-                  class: "btn btn-ghost sm",
-                  href: `#/c/${slug}/d/${n}/unit`,
-                  onClick: (ev: Event) => ev.stopPropagation(),
-                }, icon("book", 14), "Ver lección")
-              : null
-          );
-      const inner = [
-        h("div", { class: "node-card-main" }, body, chip),
-        h("div", { class: "node-card-bottom" }, footerActions),
-      ];
-      const dot = h("span", { class: "dot" }, st === "completed" ? icon("check", 22) : st === "locked" ? icon("lock", 18) : String(n));
-      const card = st === "locked"
-        ? h("div", { class: "card-n is-structured", "aria-disabled": "true", title: "Completa el mazo anterior para desbloquearlo" }, ...inner)
-        : h("a", { class: "card-n is-structured", href: `#/c/${slug}/d/${n}`, "aria-label": `Mazo ${n}: ${label}` }, ...inner);
+      const sub = lessonTitle && lessonTitle !== `Mazo ${n}` && lessonTitle !== `Curso ${n}` ? lessonTitle : plural(list.length, "tarjeta", "tarjetas");
+      const step = (href: string, cls: string, face: Node | string, title: string, text: string) =>
+        h(st === "locked" ? "div" : "a", { class: "step " + cls, href: st === "locked" ? null : href, "aria-disabled": st === "locked" ? "true" : null },
+          h("span", { class: "tile" }, face),
+          h("span", { class: "meta" }, h("b", null, title), h("span", null, text)),
+          h("span", { class: "chip-s " + STATUS[st][0] }, resumed ? "En curso" : STATUS[st][1]));
+      const deckStep = step(`#/c/${slug}/d/${n}`, "step-deck",
+        st === "completed" ? icon("check", 26) : st === "locked" ? icon("lock", 20) : String(n),
+        `Mazo ${n}`, sub);
+      const lessonStep = hasLesson ? step(`#/c/${slug}/d/${n}/unit`, "step-lesson", icon("book", 20), "Lección", `Mazo ${n}`) : null;
       const isCurrent = n === next;
-      return h("li", { class: "node " + st + (isCurrent ? " is-current" : ""), id: `deck-node-${n}` }, dot, card);
+      return h("li", { class: "node " + st + (isCurrent ? " is-current" : ""), id: `deck-node-${n}` }, deckStep, lessonStep);
     }));
 
     const levelDecksDone = deckNumbers.every((dNum) => Boolean(decks.get(dNum)?.completed));
@@ -202,185 +185,102 @@ export async function courseView(slug: string): Promise<View> {
           disabled: true,
         }, cdRem > 0 ? `En ${cdDays}d` : icon("lock", 14), `Examen ${lvl}`);
 
-    const examBox = h("div", {
-      class: "row between exam-box",
-    },
-      h("div", { class: "stack grow", style: "gap:2px" },
-        h("strong", null, `Examen final del nivel · ${LEVEL_NAMES[lvl]}`),
-        h("span", { class: "muted", style: "font-size:var(--fs-xs)" }, statusLine)),
-      examBtn);
-
     const certUnlocked = isLevelCertUnlocked(lvl, exams, placementRes);
     const certBtn = certUnlocked
       ? h("a", { class: "btn sm btn-secondary", href: `#/c/${slug}/cert/${lvl}` }, `Certificado ${lvl}`)
       : h("span", { class: "chip-s", title: "Bloqueado hasta aprobar examen o nivelación" }, icon("lock", 12), `Certificado ${lvl}`);
 
+    examRows.push(h("div", { class: "setrow" },
+      h("strong", null, LEVEL_NAMES[lvl]),
+      h("span", { class: "muted", style: "font-size:var(--fs-xs)" }, statusLine),
+      h("div", { class: "row", style: "gap:var(--sp-2);flex-wrap:wrap" }, examBtn, certBtn)));
     const doneInLevel = deckNumbers.filter((dNum) => Boolean(decks.get(dNum)?.completed)).length;
     const containsNext = next !== undefined && deckNumbers.includes(next);
     const isLevelOpen = containsNext || (!levelDecksDone && li === 0);
     pathSections.push(
-      h("details", { class: "card level-card level-details", "aria-label": LEVEL_NAMES[lvl], open: isLevelOpen ? true : null },
-        h("summary", { class: "level-card-head row between", style: "gap:var(--sp-2);flex-wrap:wrap" },
-          h("div", { class: "stack", style: "gap:2px" },
-            h("h4", { class: "level-title", style: "font-size:var(--fs-md);color:var(--c-accent);margin:0;display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap" },
-              h("span", { class: "chip-s acc" }, lvl),
-              h("span", null, LEVEL_NAMES[lvl])
-            ),
-            h("span", { class: "muted", style: "font-size:var(--fs-xs)" }, `${doneInLevel} de ${deckNumbers.length} mazos completados en este nivel · ${isLevelOpen ? "Ocultar" : "Mostrar"}`)
-          ),
-          certBtn
-        ),
-        h("div", { class: "level-details-body" },
-          examBox,
-          h("ol", { class: "path", "aria-label": `Mazos nivel ${lvl}` }, ...nodes)
-        )
-      )
-    );
+      h("details", { class: "level-details", open: isLevelOpen ? true : null },
+        h("summary", { class: "level-pill" }, `${lvl} · ${doneInLevel} de ${deckNumbers.length}`),
+        h("ol", { class: "path", "aria-label": `Mazos nivel ${lvl}` }, ...nodes)));
   }
 
-
-
-  const jumpToCurrentDeck = () => {
-    if (next === undefined) return;
-    const target = document.getElementById(`deck-node-${next}`);
-    if (!target) return;
-    const parentDetails = target.closest("details") as HTMLDetailsElement | null;
-    if (parentDetails && !parentDetails.open) parentDetails.open = true;
-    target.scrollIntoView({ behavior: "smooth", block: "center" });
-    target.classList.remove("is-jumping");
-    void (target as HTMLElement).offsetWidth;
-    target.classList.add("is-jumping");
-    window.setTimeout(() => target.classList.remove("is-jumping"), 650);
-  };
   const coursePct = sum.total ? Math.round((sum.learned / sum.total) * 100) : 0;
   const flagBadge = getCourseFlag(slug, meta.target_lang) || langFlag(slug, meta.target_lang);
-  const el = h("div", { class: "stack" },
-    h("div", { class: "card course-hero", style: "position:relative" },
-      h("div", {
-        class: "row",
-        style: "position:absolute;top:var(--sp-3);right:var(--sp-3);gap:var(--sp-1)",
-      },
-        h("a", {
-          href: `#/c/${slug}/stats`,
-          class: "iconbtn",
-          title: "Estadísticas",
-          "aria-label": "Estadísticas",
-        }, icon("chart", 18), h("span", { class: "sr-only" }, "Estadísticas")),
-        h("button", {
-          type: "button",
-          class: "iconbtn",
-          title: "Ajustes del curso",
-          "aria-label": "Ajustes del curso",
-          onClick: () => {
-            const existing = document.getElementById("course-data-dialog");
-            if (existing) { existing.remove(); return; }
-            const dlg = h("div", {
-              id: "course-data-dialog",
-              class: "card stack course-data-card",
-              role: "dialog",
-              "aria-label": "Ajustes del curso",
-              style: "position:fixed;top:calc(var(--header-h) + var(--sp-3));right:var(--sp-4);z-index:80;width:min(92vw,360px);box-shadow:var(--shadow-md)",
-            },
-              h("div", { class: "row between", style: "align-items:center" },
-                h("strong", null, "Datos de este curso"),
-                h("button", {
-                  type: "button",
-                  class: "iconbtn",
-                  "aria-label": "Cerrar ajustes",
-                  onClick: () => dlg.remove(),
-                }, icon("x", 16))
-              ),
-              h("span", { class: "muted", style: "font-size:var(--fs-xs)" }, "Administra el progreso local o libera espacio eliminando los archivos descargados en este dispositivo."),
-              h("div", { class: "row", style: "gap:var(--sp-2);flex-wrap:wrap" },
-                h("button", {
-                  class: "btn btn-secondary sm",
-                  type: "button",
-                  onClick: async () => {
-                    if (await confirmDialog("¿Reiniciar el progreso de este curso? Se borran mazos completados, repasos, exámenes y notas.", { danger: true, ok: "Reiniciar" })) {
-                      dlg.remove();
-                      await resetCourse(slug);
-                      toast("Progreso reiniciado");
-                      app.refreshList();
-                      app.rerender();
-                    }
-                  }
-                }, "Reiniciar progreso"),
-                h("button", {
-                  class: "btn btn-danger sm",
-                  type: "button",
-                  onClick: async () => {
-                    if (await confirmDialog("¿Quitar las tarjetas de este dispositivo? Tu progreso y tus notas se conservan.", { ok: "Quitar" })) {
-                      dlg.remove();
-                      await removeCourse(slug);
-                      app.refreshList();
-                      go("/");
-                    }
-                  }
-                }, "Quitar descarga")
-              )
-            );
-            document.body.append(dlg);
-          }
-        }, icon("settings", 18), h("span", { class: "sr-only" }, "Ajustes del curso"))
-      ),
-      h("div", { class: "course-hero-top", style: "padding-right:2.5rem" },
-        h("span", { class: "course-hero-flag", "aria-hidden": "true" }, flagBadge),
-        h("div", { class: "stack", style: "gap:4px;min-width:0" },
-          h("div", { class: "row", style: "gap:var(--sp-2);align-items:center;flex-wrap:wrap" },
-            h("h2", { class: "lang-title", style: "margin:0" }, name),
-            h("span", { class: "chip-s" }, "Para hispanohablantes"),
-            h("span", { class: "chip-s acc" }, "A1 – B2")
-          ),
-          h("p", { class: "kicker", style: "margin:0" }, `${sum.decksDone} de ${sum.decks} mazos completados · ${sum.learned} de ${sum.total} tarjetas aprendidas (${coursePct} %)`)
-        )
-      ),
-      h("div", { class: "course-stats-strip" },
-        h("div", { class: "course-stat-pill" },
-          h("strong", null, `${sum.decksDone}/${sum.decks}`),
-          h("span", null, "Mazos")
-        ),
-        h("div", { class: "course-stat-pill" },
-          h("strong", null, `${sum.learned}/${sum.total}`),
-          h("span", null, "Tarjetas")
-        ),
-        h("div", { class: "course-stat-pill" },
-          h("strong", null, String(sum.due)),
-          h("span", null, "Por repasar")
-        ),
-        h("div", { class: "course-stat-pill" },
-          h("strong", null, `${coursePct}%`),
-          h("span", null, "Avance")
-        )
-      ),
-      h("div", { class: "progress big-progress", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": coursePct, "aria-label": "Progreso del curso" },
-        h("i", { style: `width:${coursePct}%` })),
-      h("div", { class: "hero-cta" },
-        next !== undefined
-          ? h("a", { class: "btn btn-primary lg", href: `#/c/${slug}/d/${next}/study` }, icon("route", 18), `Estudiar con repaso · Mazo ${next}`)
-          : null,
-        next !== undefined
-          ? h("a", { class: "btn btn-secondary lg", href: `#/c/${slug}/d/${next}/study?deckOnly=1&noReview=1` }, icon("book", 16), `Solo mazo ${next}`)
-          : null,
-        sum.learned > 0
-          ? h("a", { class: "btn btn-secondary lg", href: `#/c/${slug}/review?noNew=1` }, icon("repeat", 16), sum.due ? `Solo repaso (${sum.due})` : "Solo repaso")
-          : null,
-        next === undefined
-          ? h("span", { class: "chip-s ok" }, icon("check", 12), "Curso completado")
-          : null,
-        fullCertUnlocked ? h("a", { class: "btn btn-primary btn-cert lg", href: `#/c/${slug}/cert` }, icon("check", 18), "🎓 Certificado LinkedIn") : null)),
-    placementCard,
-    h("div", { class: "card stack" },
-      h("div", { class: "row between", style: "gap:var(--sp-2);flex-wrap:wrap" },
-        h("h3", { class: "h2", style: "margin:0" }, "Ruta Curricular (A1 a B2)"),
-        h("div", { class: "row", style: "gap:var(--sp-2);align-items:center" },
-          next !== undefined
-            ? h("button", { class: "btn btn-secondary sm", type: "button", onClick: jumpToCurrentDeck }, icon("route", 14), `Ir al mazo ${next}`)
-            : null,
-          h("span", { class: "chip-s" }, app.settings.strictSequence === false ? "Modo libre activo" : "Secuencia estricta"))),
-      h("p", { class: "muted", style: "margin:0;line-height:1.55" }, "Cada mazo incluye presentación, quiz, audición, unir parejas y escritura dentro de los ejercicios generales."),
-      ...pathSections)
-  );
-  return { title: name, el, info: await infoPane(slug, { meta, cards, decks, srs }), back: "/" };
+  const avatar = () => h("span", { class: "chat-avatar", "aria-hidden": "true" }, flagBadge);
+  const link = (href: string, ic: string, label: string) => h("a", { class: "profile-link", href }, icon(ic as "book", 18), label);
+
+  if (profile) {
+    const toggle = (label: string, checked: boolean, set: (v: boolean) => void) =>
+      h("label", { class: "profile-link" }, h("span", { class: "grow" }, label),
+        h("input", { type: "checkbox", checked: checked ? true : null, onChange: async (e: Event) => {
+          set((e.target as HTMLInputElement).checked);
+          await saveSettings(app.settings);
+          app.rerender();
+        } }));
+    const danger = (label: string, run: () => Promise<void>) =>
+      h("button", { type: "button", class: "profile-link is-danger", onClick: () => void run() }, label);
+    const ficha = await getFicha(slug);
+    const save = async (patch: Partial<typeof app.settings>) => {
+      Object.assign(app.settings, patch);
+      await saveSettings(app.settings);
+      toast("Guardado");
+    };
+    const field = (label: string, control: HTMLElement) => h("label", { class: "stack profile-field" }, h("span", null, label), control);
+    const voices = await getVoicesForLang(meta.target_lang);
+    const curVoice = app.settings.voiceByLang?.[meta.target_lang] ?? "";
+    const voiceBox = [
+      voices.length ? field(`Voz para ${langName(meta.target_lang)}`, h("select", { class: "input", onChange: (e: Event) => void save({ voiceByLang: { ...(app.settings.voiceByLang ?? {}), [meta.target_lang]: (e.target as HTMLSelectElement).value } }) },
+        ...[["", "Voz predeterminada del sistema"], ...voices.map((v) => [v.name, `${v.name} (${v.lang})`])].map(([val, label]) => h("option", { value: val, selected: val === curVoice }, label)))) : h("p", { class: "muted" }, "Este dispositivo no tiene voces para este idioma."),
+      voices.length ? h("button", { type: "button", class: "profile-link", onClick: () => void speak("Hola", meta.target_lang, app.settings.ttsRate) }, icon("volume", 18), "Probar voz") : null,
+      field("Velocidad de la voz, 50 a 200 % (todos los cursos)", h("input", { class: "input", type: "number", min: 50, max: 200, value: Math.round(app.settings.ttsRate * 100),
+        onChange: (e: Event) => void save({ ttsRate: Math.min(200, Math.max(50, Number((e.target as HTMLInputElement).value) || 100)) / 100 }) })),
+    ];
+    const extraExams = h("div", { class: "stack" },
+      h("strong", null, "Exámenes individuales (50 preguntas · 2 horas)"),
+      h("div", { class: "row", style: "gap:var(--sp-2);flex-wrap:wrap" },
+        ...CEFR_LEVELS.map((lvl) => h("a", { class: "btn btn-secondary sm", href: `#/c/${slug}/exam/${lvl}?mode=individual` }, `Examen ${lvl}`))));
+    const certName = field("Nombre en certificados", h("input", { class: "input", type: "text", value: app.settings.studentName ?? "", placeholder: "Tu nombre completo",
+      onChange: (e: Event) => void save({ studentName: (e.target as HTMLInputElement).value }) }));
+    const box = (title: string, ...kids: (HTMLElement | null)[]) => h("section", { class: "card profile-box" }, h("h3", null, title), ...kids);
+    const el = h("div", { class: "stack" },
+      h("div", { class: "cover", style: coverStyle(slug, ficha) }),
+      h("div", { class: "profile-head has-cover" }, avatar(), h("h2", { class: "lang-title" }, name),
+        h("button", { type: "button", class: "btn btn-secondary sm", onClick: () => sharePreview(slug, name, ficha) }, "Compartir")),
+      box("Descripción", h("p", null, ficha?.dato ?? "Estamos preparando la ficha de este idioma."),
+        ficha?.familia ? h("p", { class: "muted" }, `Familia: ${ficha.familia}. Escritura: ${ficha.escritura}.`) : null,
+        ficha?.lat !== undefined ? h("a", { class: "profile-link", target: "_blank", rel: "noopener", href: `https://www.openstreetmap.org/?mlat=${ficha.lat}&mlon=${ficha.lon}#map=4/${ficha.lat}/${ficha.lon}` }, `📍 ${ficha.lugar}`) : null,
+        meta.attribution ? h("p", { class: "muted", style: "font-size:var(--fs-xs)" }, meta.attribution) : null),
+      box("Estadísticas",
+        h("p", null, `${sum.decksDone} de ${sum.decks} mazos · ${sum.learned} de ${sum.total} tarjetas (${coursePct} %) · ${sum.due} por repasar`),
+        link(`#/c/${slug}/stats`, "chart", "Ver estadísticas completas"),
+        link(`#/c/${slug}/cards`, "cards", "Ver todas las tarjetas")),
+      box("Ajustes",
+        toggle("Activar voz (todos los cursos)", app.settings.tts, (v) => { app.settings.tts = v; }),
+        toggle("Secuencia estricta (todos los cursos)", app.settings.strictSequence !== false, (v) => { app.settings.strictSequence = v; })),
+      box("Voz y audición", ...voiceBox),
+      box("Exámenes y certificados", placementCard, ...examRows, extraExams, certName,
+        fullCertUnlocked ? link(`#/c/${slug}/cert`, "award", "Certificado del curso") : null),
+      box("Datos del curso",
+        danger("Eliminar datos (reiniciar progreso)", async () => {
+          if (!(await confirmWithPassword("Se borrarán mazos completados, repasos, exámenes y notas de este curso.", "Reiniciar"))) return;
+          await resetCourse(slug); toast("Progreso reiniciado"); app.refreshList(); app.rerender();
+        }),
+        danger("Eliminar curso", async () => {
+          if (await deleteCourseForAccount(slug)) { app.refreshList(); go("/"); }
+        })));
+    return { title: "Perfil del curso", el, back: `/c/${slug}` };
+  }
+
+  const head = h("a", { class: "chat-head", href: `#/c/${slug}/info`, "aria-label": `Perfil del curso ${name}` }, avatar(),
+    h("span", { class: "meta" }, h("b", null, name), h("span", null, `${sum.decksDone} de ${sum.decks} mazos completados`)));
+  const action = (href: string, cls: string, label: string) => h("a", { class: "btn " + cls, href }, label);
+  const el = h("div", { class: "course-chat" },
+    ...pathSections,
+    h("div", { class: "chat-actions" },
+      next !== undefined ? action(`#/c/${slug}/d/${next}/study`, "btn-primary", `Estudiar con repaso · Mazo ${next}`) : h("span", { class: "chip-s ok" }, "Curso completado"),
+      next !== undefined ? action(`#/c/${slug}/d/${next}/study?deckOnly=1&noReview=1`, "btn-secondary", `Solo mazo ${next}`) : null,
+      sum.learned > 0 ? action(`#/c/${slug}/review?noNew=1`, "btn-secondary", sum.due ? `Solo repaso (${sum.due})` : "Solo repaso") : null,
+      fullCertUnlocked ? action(`#/c/${slug}/cert`, "btn-secondary", "Certificado") : null));
+  return { title: name, head, el, back: "/" };
 }
 
 export async function infoPane(

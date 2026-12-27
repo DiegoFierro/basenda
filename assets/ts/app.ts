@@ -1,7 +1,7 @@
 import { DEFAULT_SETTINGS, type Settings } from "./types";
 import { syncTelegramChrome, telegramColorScheme } from "./telegram";
 
-export interface View { title: string; el: HTMLElement; cleanup?: () => void; info?: HTMLElement | null; actions?: HTMLElement[]; focus?: boolean; back?: string }
+export interface View { title: string; head?: HTMLElement; el: HTMLElement; cleanup?: () => void; info?: HTMLElement | null; actions?: HTMLElement[]; focus?: boolean; back?: string }
 
 export const app = {
   settings: { ...DEFAULT_SETTINGS } as Settings,

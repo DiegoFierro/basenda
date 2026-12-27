@@ -1,0 +1,45 @@
+{{ define "main" }}
+{{ $slug := .Params.code }}
+{{ $d := index (os.ReadFile "static/collections/idiomas.json" | transform.Unmarshal) $slug }}
+{{ $hue := mod (hash.FNV32a $slug) 360 }}
+{{ $home := "" | relURL }}
+<div class="public-page">
+<header class="header public-header">
+  <a class="brand" href="{{ $home }}"><img src="{{ "icon.svg" | relURL }}" alt="" width="30" height="30">Basenda</a>
+  <nav>
+    <a href="{{ $home }}">Inicio</a>
+    <a href="{{ $home }}#/diccionario">Diccionario</a>
+    <button type="button" aria-label="Cambiar tema" data-act="theme">◐</button>
+    <a class="btn btn-primary sm" href="{{ $home }}#/">Iniciar sesión</a>
+  </nav>
+</header>
+<article class="idioma">
+  <div class="cover" style="--hue:{{ $hue }};{{ with $d.portada }}background-image:url('{{ . | relURL }}'){{ end }}"></div>
+  <div class="flag">{{ $d.bandera }}</div>
+  <h1>{{ $d.nombre }}</h1>
+  <p>{{ with $d.dato }}{{ . }}{{ else }}Estamos preparando la ficha de este idioma.{{ end }}</p>
+  {{ with $d.familia }}<dl><dt>Familia</dt><dd>{{ . }}</dd><dt>Escritura</dt><dd>{{ $d.escritura }}</dd><dt>Zona de origen o referencia</dt><dd>{{ $d.lugar }}</dd></dl>{{ end }}
+  {{ if $d.lat }}<iframe class="mapa" loading="lazy" title="Ubicación de {{ $d.nombre }}" src="https://www.openstreetmap.org/export/embed.html?bbox={{ sub $d.lon 25 }}%2C{{ sub $d.lat 15 }}%2C{{ add $d.lon 25 }}%2C{{ add $d.lat 15 }}&amp;marker={{ $d.lat }}%2C{{ $d.lon }}"></iframe>{{ end }}
+  <h2>Anímate a aprender {{ $d.nombre }}</h2>
+  <p>Avanza a tu ritmo, con lecciones y repasos.</p>
+  <p class="row"><a class="btn btn-primary" href="{{ "" | relURL }}#/store">Empezar a aprender</a> <button type="button" class="btn btn-secondary" data-act="open">Compartir</button></p>
+  <dialog id="share" class="share">
+    <div class="cover" style="--hue:{{ $hue }}"></div>
+    <strong>{{ $d.bandera }} Aprende {{ $d.nombre }} en Basenda</strong>
+    <p>{{ $d.dato }}</p><small>{{ .Permalink }}</small>
+    <p class="row"><button type="button" class="btn btn-primary" data-act="share">Compartir enlace</button>
+    <button type="button" class="btn btn-secondary" data-act="close">Cerrar</button></p>
+  </dialog>
+</article>
+<footer class="site-footer"><div class="site-footer-inner">
+  <div class="site-footer-grid">
+    <div class="site-footer-col"><strong>Basenda</strong></div>
+    <div class="site-footer-col"><strong class="site-footer-heading">Explorar</strong><a class="site-footer-link" href="{{ $home }}">Inicio</a><a class="site-footer-link" href="{{ $home }}#/diccionario">Diccionario</a></div>
+    <div class="site-footer-col"><strong class="site-footer-heading">Información</strong><a class="site-footer-link" href="{{ "acerca/" | relURL }}">Acerca de Basenda</a><a class="site-footer-link" href="{{ "ayuda/" | relURL }}">Guía de ayuda</a><a class="site-footer-link" href="{{ $home }}#/ajustes?tab=support">Contacto y soporte</a></div>
+    <div class="site-footer-col"><strong class="site-footer-heading">Redes sociales</strong>{{ range slice (slice "https://youtube.com" "YouTube") (slice "https://instagram.com" "Instagram") (slice "https://x.com" "X") (slice "https://tiktok.com" "TikTok") }}<a class="site-footer-link" href="{{ index . 0 }}" target="_blank" rel="noopener noreferrer">{{ index . 1 }}</a>{{ end }}</div>
+  </div>
+  <div class="site-footer-bottom"><span class="muted">Basenda · Vocabulario en contexto y aprendizaje autónomo.</span></div>
+</div></footer>
+</div>
+<script src="{{ "idioma.js" | relURL }}" defer></script>
+{{ end }}

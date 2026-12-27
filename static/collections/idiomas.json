@@ -1,0 +1,1049 @@
+{
+"ady": {
+"nombre": "Adigué",
+"bandera": "🏳️",
+"ruta": "adigue"
+},
+"af": {
+"nombre": "Afrikáans",
+"bandera": "🇿🇦",
+"ruta": "afrikaans"
+},
+"ain": {
+"nombre": "Ainu",
+"bandera": "🇯🇵",
+"ruta": "ainu"
+},
+"ak": {
+"nombre": "Akan",
+"bandera": "🇬🇭",
+"ruta": "akan"
+},
+"am": {
+"nombre": "Amárico",
+"bandera": "🇪🇹",
+"ruta": "amarico"
+},
+"ar": {
+"nombre": "Árabe",
+"bandera": "🇸🇦",
+"familia": "Afroasiática (semítica)",
+"escritura": "árabe",
+"lugar": "Norte de África y Oriente Próximo",
+"lat": 24.7,
+"lon": 46.7,
+"dato": "Se escribe de derecha a izquierda.",
+"ruta": "arabe"
+},
+"arn": {
+"nombre": "Mapuche",
+"bandera": "🇨🇱",
+"familia": "Aislada",
+"escritura": "latino",
+"lugar": "Araucanía, Chile y Patagonia",
+"lat": -38.7,
+"lon": -72.6,
+"dato": "Es la lengua del pueblo mapuche.",
+"ruta": "mapuche"
+},
+"ay": {
+"nombre": "Aimara",
+"bandera": "🇧🇴",
+"ruta": "aimara"
+},
+"az": {
+"nombre": "Azerbaiyano",
+"bandera": "🇦🇿",
+"ruta": "azerbaiyano"
+},
+"be": {
+"nombre": "Bielorruso",
+"bandera": "🇧🇾",
+"ruta": "bielorruso"
+},
+"bg": {
+"nombre": "Búlgaro",
+"bandera": "🇧🇬",
+"ruta": "bulgaro"
+},
+"bho": {
+"nombre": "Bhoyapurí",
+"bandera": "🇮🇳",
+"ruta": "bhoyapuri"
+},
+"bn": {
+"nombre": "Bengalí",
+"bandera": "🇧🇩",
+"ruta": "bengali"
+},
+"br": {
+"nombre": "Bretón",
+"bandera": "🇫🇷",
+"ruta": "breton"
+},
+"bs": {
+"nombre": "Bosnio",
+"bandera": "🇧🇦",
+"ruta": "bosnio"
+},
+"ca": {
+"nombre": "Catalán",
+"bandera": "🇪🇸",
+"familia": "Indoeuropea (románica)",
+"escritura": "latino",
+"lugar": "Cataluña, Valencia y Baleares",
+"lat": 41.7,
+"lon": 1.8,
+"dato": "Es la lengua oficial de Andorra.",
+"ruta": "catalan"
+},
+"ceb": {
+"nombre": "Cebuano",
+"bandera": "🇵🇭",
+"ruta": "cebuano"
+},
+"cho": {
+"nombre": "Choctaw",
+"bandera": "🇺🇸",
+"ruta": "choctaw"
+},
+"chr": {
+"nombre": "Cheroqui",
+"bandera": "🇺🇸",
+"ruta": "cheroqui"
+},
+"cni": {
+"nombre": "Cni",
+"bandera": "🇵🇪",
+"ruta": "cni"
+},
+"cpp": {
+"nombre": "Cpp",
+"bandera": "🇨🇻",
+"ruta": "cpp"
+},
+"cs": {
+"nombre": "Checo",
+"bandera": "🇨🇿",
+"familia": "Indoeuropea (eslava)",
+"escritura": "latino",
+"lugar": "Chequia",
+"lat": 49.8,
+"lon": 15.5,
+"dato": "Su ortografía usa el háček.",
+"ruta": "checo"
+},
+"cy": {
+"nombre": "Galés",
+"bandera": "🏴󠁧󠁢󠁷󠁬󠁳󠁿",
+"familia": "Indoeuropea (céltica)",
+"escritura": "latino",
+"lugar": "Gales",
+"lat": 52.3,
+"lon": -3.7,
+"dato": "Tiene cooficialidad en Gales.",
+"ruta": "gales"
+},
+"da": {
+"nombre": "Danés",
+"bandera": "🇩🇰",
+"familia": "Indoeuropea (germánica)",
+"escritura": "latino",
+"lugar": "Dinamarca",
+"lat": 56.0,
+"lon": 10.0,
+"dato": "Destaca por su gran número de sonidos vocálicos.",
+"ruta": "danes"
+},
+"de": {
+"nombre": "Alemán",
+"bandera": "🇩🇪",
+"familia": "Indoeuropea (germánica)",
+"escritura": "latino",
+"lugar": "Alemania, Austria y Suiza",
+"lat": 51.0,
+"lon": 10.4,
+"dato": "Es la lengua materna más hablada de la Unión Europea.",
+"ruta": "aleman"
+},
+"dv": {
+"nombre": "Divehi",
+"bandera": "🇲🇻",
+"ruta": "divehi"
+},
+"dz": {
+"nombre": "Dzongkha",
+"bandera": "🇧🇹",
+"ruta": "dzongkha"
+},
+"egyptian-arabic": {
+"nombre": "Egyptian (ARABIC)",
+"bandera": "🇪🇬",
+"ruta": "egyptian-arabic"
+},
+"el": {
+"nombre": "Griego",
+"bandera": "🇬🇷",
+"familia": "Indoeuropea (helénica)",
+"escritura": "griego",
+"lugar": "Grecia y Chipre",
+"lat": 39.0,
+"lon": 22.0,
+"dato": "Cuenta con más de tres milenios de registro escrito.",
+"ruta": "griego"
+},
+"ems": {
+"nombre": "Ems",
+"bandera": "🇺🇸",
+"ruta": "ems"
+},
+"en": {
+"nombre": "Inglés",
+"bandera": "🇬🇧",
+"familia": "Indoeuropea (germánica)",
+"escritura": "latino",
+"lugar": "Gran Bretaña",
+"lat": 52.5,
+"lon": -1.5,
+"dato": "Es la lengua más estudiada como segundo idioma.",
+"ruta": "ingles"
+},
+"eo": {
+"nombre": "Esperanto",
+"bandera": "🌍",
+"familia": "Construida",
+"escritura": "latino",
+"lugar": "Białystok, Polonia (ciudad de su creador)",
+"lat": 53.1,
+"lon": 23.2,
+"dato": "Zamenhof la publicó en 1887.",
+"ruta": "esperanto"
+},
+"et": {
+"nombre": "Estonio",
+"bandera": "🇪🇪",
+"ruta": "estonio"
+},
+"eu": {
+"nombre": "Euskera",
+"bandera": "🇪🇸",
+"familia": "Aislada",
+"escritura": "latino",
+"lugar": "País Vasco",
+"lat": 43.0,
+"lon": -2.0,
+"dato": "No tiene parentesco demostrado con ninguna otra lengua.",
+"ruta": "euskera"
+},
+"fa": {
+"nombre": "Persa",
+"bandera": "🇮🇷",
+"familia": "Indoeuropea (irania)",
+"escritura": "persa (árabe)",
+"lugar": "Irán",
+"lat": 32.4,
+"lon": 53.7,
+"dato": "Tiene una tradición poética milenaria.",
+"ruta": "persa"
+},
+"ff": {
+"nombre": "Fula",
+"bandera": "🇸🇳",
+"ruta": "fula"
+},
+"fi": {
+"nombre": "Finés",
+"bandera": "🇫🇮",
+"ruta": "fines"
+},
+"fj": {
+"nombre": "Fiyiano",
+"bandera": "🇫🇯",
+"ruta": "fiyiano"
+},
+"fo": {
+"nombre": "Feroés",
+"bandera": "🇫🇴",
+"ruta": "feroes"
+},
+"fr": {
+"nombre": "Francés",
+"bandera": "🇫🇷",
+"familia": "Indoeuropea (románica)",
+"escritura": "latino",
+"lugar": "Francia",
+"lat": 46.6,
+"lon": 2.4,
+"dato": "Se habla en los cinco continentes, con gran presencia en África.",
+"ruta": "frances"
+},
+"fy": {
+"nombre": "Frisón occidental",
+"bandera": "🇳🇱",
+"ruta": "frison-occidental"
+},
+"ga": {
+"nombre": "Irlandés",
+"bandera": "🇮🇪",
+"familia": "Indoeuropea (céltica)",
+"escritura": "latino",
+"lugar": "Irlanda",
+"lat": 53.3,
+"lon": -8.0,
+"dato": "Es cooficial en la Unión Europea.",
+"ruta": "irlandes"
+},
+"gd": {
+"nombre": "Gaélico escocés",
+"bandera": "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+"ruta": "gaelico-escoces"
+},
+"gl": {
+"nombre": "Gallego",
+"bandera": "🇪🇸",
+"familia": "Indoeuropea (románica)",
+"escritura": "latino",
+"lugar": "Galicia",
+"lat": 42.8,
+"lon": -8.0,
+"dato": "Comparte origen medieval con el portugués.",
+"ruta": "gallego"
+},
+"gn": {
+"nombre": "Guaraní",
+"bandera": "🇵🇾",
+"familia": "Tupí-guaraní",
+"escritura": "latino",
+"lugar": "Paraguay",
+"lat": -23.4,
+"lon": -58.4,
+"dato": "Es oficial en Paraguay junto al español.",
+"ruta": "guarani"
+},
+"gu": {
+"nombre": "Guyaratí",
+"bandera": "🇮🇳",
+"ruta": "guyarati"
+},
+"guc": {
+"nombre": "Guc",
+"bandera": "🇨🇴",
+"ruta": "guc"
+},
+"gv": {
+"nombre": "Manés",
+"bandera": "🇮🇲",
+"ruta": "manes"
+},
+"ha": {
+"nombre": "Hausa",
+"bandera": "🇳🇬",
+"ruta": "hausa"
+},
+"haw": {
+"nombre": "Hawaiano",
+"bandera": "🇺🇸",
+"ruta": "hawaiano"
+},
+"he": {
+"nombre": "Hebreo",
+"bandera": "🇮🇱",
+"familia": "Afroasiática (semítica)",
+"escritura": "hebreo",
+"lugar": "Israel",
+"lat": 31.8,
+"lon": 35.0,
+"dato": "Volvió a ser lengua cotidiana en la época moderna.",
+"ruta": "hebreo"
+},
+"hi": {
+"nombre": "Hindi",
+"bandera": "🇮🇳",
+"familia": "Indoeuropea (indoaria)",
+"escritura": "devanagari",
+"lugar": "Norte de la India",
+"lat": 26.8,
+"lon": 80.9,
+"dato": "Comparte su base hablada con el urdu.",
+"ruta": "hindi"
+},
+"hns-sr": {
+"nombre": "Hns (Surinam)",
+"bandera": "🇸🇷",
+"ruta": "hns-surinam"
+},
+"hr": {
+"nombre": "Croata",
+"bandera": "🇭🇷",
+"ruta": "croata"
+},
+"ht": {
+"nombre": "Criollo haitiano",
+"bandera": "🇭🇹",
+"ruta": "criollo-haitiano"
+},
+"hu": {
+"nombre": "Húngaro",
+"bandera": "🇭🇺",
+"ruta": "hungaro"
+},
+"hy": {
+"nombre": "Armenio",
+"bandera": "🇦🇲",
+"ruta": "armenio"
+},
+"ia": {
+"nombre": "Interlingua",
+"bandera": "🌐",
+"familia": "Construida (auxiliar)",
+"escritura": "latino",
+"lugar": "Nueva York, donde se presentó",
+"lat": 40.7,
+"lon": -74.0,
+"dato": "Se basa en vocabulario común a las lenguas europeas.",
+"ruta": "interlingua"
+},
+"id": {
+"nombre": "Indonesio",
+"bandera": "🇮🇩",
+"ruta": "indonesio"
+},
+"ig": {
+"nombre": "Igbo",
+"bandera": "🇳🇬",
+"ruta": "igbo"
+},
+"is": {
+"nombre": "Islandés",
+"bandera": "🇮🇸",
+"ruta": "islandes"
+},
+"isv": {
+"nombre": "Isv",
+"bandera": "🌐",
+"ruta": "isv"
+},
+"it": {
+"nombre": "Italiano",
+"bandera": "🇮🇹",
+"familia": "Indoeuropea (románica)",
+"escritura": "latino",
+"lugar": "Italia",
+"lat": 42.8,
+"lon": 12.8,
+"dato": "Desciende del latín y se consolidó sobre el toscano literario.",
+"ruta": "italiano"
+},
+"iu": {
+"nombre": "Inuktitut",
+"bandera": "🇨🇦",
+"ruta": "inuktitut"
+},
+"ja": {
+"nombre": "Japonés",
+"bandera": "🇯🇵",
+"familia": "Japónica",
+"escritura": "kanji, hiragana y katakana",
+"lugar": "Japón",
+"lat": 36.2,
+"lon": 138.3,
+"dato": "Combina tres sistemas de escritura.",
+"ruta": "japones"
+},
+"jv": {
+"nombre": "Javanés",
+"bandera": "🇮🇩",
+"ruta": "javanes"
+},
+"ka": {
+"nombre": "Georgiano",
+"bandera": "🇬🇪",
+"ruta": "georgiano"
+},
+"kichwa": {
+"nombre": "Kichwa",
+"bandera": "🇪🇨",
+"ruta": "kichwa"
+},
+"kk": {
+"nombre": "Kazajo",
+"bandera": "🇰🇿",
+"ruta": "kazajo"
+},
+"kl": {
+"nombre": "Groenlandés",
+"bandera": "🇬🇱",
+"ruta": "groenlandes"
+},
+"km": {
+"nombre": "Jemer",
+"bandera": "🇰🇭",
+"ruta": "jemer"
+},
+"kn": {
+"nombre": "Canarés",
+"bandera": "🇮🇳",
+"ruta": "canares"
+},
+"ko": {
+"nombre": "Coreano",
+"bandera": "🇰🇷",
+"familia": "Coreánica",
+"escritura": "hangul",
+"lugar": "Península de Corea",
+"lat": 37.5,
+"lon": 127.0,
+"dato": "El hangul se creó en el siglo XV.",
+"ruta": "coreano"
+},
+"kqn": {
+"nombre": "Kqn",
+"bandera": "🇿🇲",
+"ruta": "kqn"
+},
+"ku": {
+"nombre": "Kurdo",
+"bandera": "🇮🇶",
+"ruta": "kurdo"
+},
+"kuz": {
+"nombre": "Kuz",
+"bandera": "🇨🇱",
+"ruta": "kuz"
+},
+"kw": {
+"nombre": "Córnico",
+"bandera": "🇬🇧",
+"ruta": "cornico"
+},
+"ky": {
+"nombre": "Kirguís",
+"bandera": "🇰🇬",
+"ruta": "kirguis"
+},
+"la": {
+"nombre": "Latín",
+"bandera": "🏛️",
+"familia": "Indoeuropea (itálica)",
+"escritura": "latino",
+"lugar": "Lacio, Italia",
+"lat": 41.9,
+"lon": 12.5,
+"dato": "Es el origen de las lenguas románicas.",
+"ruta": "latin"
+},
+"lad": {
+"nombre": "Ladino",
+"bandera": "🌐",
+"ruta": "ladino"
+},
+"lb": {
+"nombre": "Luxemburgués",
+"bandera": "🇱🇺",
+"ruta": "luxemburgues"
+},
+"lg": {
+"nombre": "Ganda",
+"bandera": "🇺🇬",
+"ruta": "ganda"
+},
+"lkt": {
+"nombre": "Lakota",
+"bandera": "🇺🇸",
+"ruta": "lakota"
+},
+"ln": {
+"nombre": "Lingala",
+"bandera": "🇨🇩",
+"ruta": "lingala"
+},
+"lo": {
+"nombre": "Lao",
+"bandera": "🇱🇦",
+"ruta": "lao"
+},
+"lt": {
+"nombre": "Lituano",
+"bandera": "🇱🇹",
+"ruta": "lituano"
+},
+"lv": {
+"nombre": "Letón",
+"bandera": "🇱🇻",
+"ruta": "leton"
+},
+"meu": {
+"nombre": "Meu",
+"bandera": "🌐",
+"ruta": "meu"
+},
+"mg": {
+"nombre": "Malgache",
+"bandera": "🇲🇬",
+"ruta": "malgache"
+},
+"mh": {
+"nombre": "Marshalés",
+"bandera": "🇲🇭",
+"ruta": "marshales"
+},
+"mi": {
+"nombre": "Maorí",
+"bandera": "🇳🇿",
+"ruta": "maori"
+},
+"mk": {
+"nombre": "Macedonio",
+"bandera": "🇲🇰",
+"ruta": "macedonio"
+},
+"ml": {
+"nombre": "Malayálam",
+"bandera": "🇮🇳",
+"ruta": "malayalam"
+},
+"mn": {
+"nombre": "Mongol",
+"bandera": "🇲🇳",
+"ruta": "mongol"
+},
+"mnk": {
+"nombre": "Mnk",
+"bandera": "🇬🇲",
+"ruta": "mnk"
+},
+"mr": {
+"nombre": "Maratí",
+"bandera": "🇮🇳",
+"ruta": "marati"
+},
+"ms": {
+"nombre": "Malayo",
+"bandera": "🇲🇾",
+"ruta": "malayo"
+},
+"mt": {
+"nombre": "Maltés",
+"bandera": "🇲🇹",
+"ruta": "maltes"
+},
+"mus": {
+"nombre": "Creek",
+"bandera": "🇺🇸",
+"ruta": "creek"
+},
+"my": {
+"nombre": "Birmano",
+"bandera": "🇲🇲",
+"ruta": "birmano"
+},
+"nah": {
+"nombre": "Nah",
+"bandera": "🇲🇽",
+"ruta": "nah"
+},
+"ne": {
+"nombre": "Nepalí",
+"bandera": "🇳🇵",
+"ruta": "nepali"
+},
+"neolatino": {
+"nombre": "Neolatino",
+"bandera": "🌐",
+"ruta": "neolatino"
+},
+"nl": {
+"nombre": "Neerlandés",
+"bandera": "🇳🇱",
+"familia": "Indoeuropea (germánica)",
+"escritura": "latino",
+"lugar": "Países Bajos y Flandes",
+"lat": 52.1,
+"lon": 5.3,
+"dato": "También es oficial en Surinam.",
+"ruta": "neerlandes"
+},
+"no": {
+"nombre": "Noruego",
+"bandera": "🇳🇴",
+"familia": "Indoeuropea (germánica)",
+"escritura": "latino",
+"lugar": "Noruega",
+"lat": 61.0,
+"lon": 9.0,
+"dato": "Tiene dos normas escritas, bokmål y nynorsk.",
+"ruta": "noruego"
+},
+"nv": {
+"nombre": "Navajo",
+"bandera": "🇺🇸",
+"ruta": "navajo"
+},
+"ny": {
+"nombre": "Nyanja",
+"bandera": "🇲🇼",
+"ruta": "nyanja"
+},
+"oc": {
+"nombre": "Occitano",
+"bandera": "🇫🇷",
+"familia": "Indoeuropea (románica)",
+"escritura": "latino",
+"lugar": "Sur de Francia",
+"lat": 43.8,
+"lon": 2.2,
+"dato": "Fue la lengua de los trovadores.",
+"ruta": "occitano"
+},
+"om": {
+"nombre": "Oromo",
+"bandera": "🇪🇹",
+"ruta": "oromo"
+},
+"os": {
+"nombre": "Osético",
+"bandera": "🇬🇪",
+"ruta": "osetico"
+},
+"pa": {
+"nombre": "Punyabí",
+"bandera": "🇮🇳",
+"ruta": "punyabi"
+},
+"pap": {
+"nombre": "Papiamento",
+"bandera": "🇨🇼",
+"ruta": "papiamento"
+},
+"pasifika": {
+"nombre": "Pasifika",
+"bandera": "🌊",
+"ruta": "pasifika"
+},
+"pi": {
+"nombre": "Pali",
+"bandera": "🇮🇳",
+"ruta": "pali"
+},
+"pl": {
+"nombre": "Polaco",
+"bandera": "🇵🇱",
+"familia": "Indoeuropea (eslava)",
+"escritura": "latino",
+"lugar": "Polonia",
+"lat": 52.0,
+"lon": 19.4,
+"dato": "Se declina en siete casos.",
+"ruta": "polaco"
+},
+"pot": {
+"nombre": "Pot",
+"bandera": "🇺🇸",
+"ruta": "pot"
+},
+"ps": {
+"nombre": "Pastún",
+"bandera": "🇦🇫",
+"ruta": "pastun"
+},
+"pt": {
+"nombre": "Portugués",
+"bandera": "🇵🇹",
+"familia": "Indoeuropea (románica)",
+"escritura": "latino",
+"lugar": "Portugal y Brasil",
+"lat": 39.6,
+"lon": -8.0,
+"dato": "La mayoría de sus hablantes vive en Brasil.",
+"ruta": "portugues"
+},
+"pue": {
+"nombre": "Pue",
+"bandera": "🇦🇷",
+"ruta": "pue"
+},
+"quy": {
+"nombre": "Quy",
+"bandera": "🇵🇪",
+"familia": "Quechua",
+"escritura": "latino",
+"lugar": "Ayacucho, Perú",
+"lat": -13.2,
+"lon": -74.2,
+"dato": "Pertenece a la familia que difundió el Imperio inca.",
+"ruta": "quy"
+},
+"rap": {
+"nombre": "Rapanui",
+"bandera": "🇨🇱",
+"ruta": "rapanui"
+},
+"ro": {
+"nombre": "Rumano",
+"bandera": "🇷🇴",
+"familia": "Indoeuropea (románica)",
+"escritura": "latino",
+"lugar": "Rumania y Moldavia",
+"lat": 45.9,
+"lon": 25.0,
+"dato": "Conserva casos gramaticales heredados del latín.",
+"ruta": "rumano"
+},
+"ru": {
+"nombre": "Ruso",
+"bandera": "🇷🇺",
+"familia": "Indoeuropea (eslava)",
+"escritura": "cirílico",
+"lugar": "Rusia",
+"lat": 55.75,
+"lon": 37.6,
+"dato": "Es la lengua eslava con más hablantes.",
+"ruta": "ruso"
+},
+"rw": {
+"nombre": "Kinyarwanda",
+"bandera": "🇷🇼",
+"ruta": "kinyarwanda"
+},
+"sa": {
+"nombre": "Sánscrito",
+"bandera": "🇮🇳",
+"ruta": "sanscrito"
+},
+"sco": {
+"nombre": "Escocés",
+"bandera": "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+"ruta": "escoces"
+},
+"si": {
+"nombre": "Cingalés",
+"bandera": "🇱🇰",
+"ruta": "cingales"
+},
+"sk": {
+"nombre": "Eslovaco",
+"bandera": "🇸🇰",
+"ruta": "eslovaco"
+},
+"sl": {
+"nombre": "Esloveno",
+"bandera": "🇸🇮",
+"ruta": "esloveno"
+},
+"sm": {
+"nombre": "Samoano",
+"bandera": "🇼🇸",
+"ruta": "samoano"
+},
+"sn": {
+"nombre": "Shona",
+"bandera": "🇿🇼",
+"ruta": "shona"
+},
+"snk": {
+"nombre": "Soninké",
+"bandera": "🇲🇱",
+"ruta": "soninke"
+},
+"so": {
+"nombre": "Somalí",
+"bandera": "🇸🇴",
+"ruta": "somali"
+},
+"sq": {
+"nombre": "Albanés",
+"bandera": "🇦🇱",
+"ruta": "albanes"
+},
+"sr": {
+"nombre": "Serbio",
+"bandera": "🇷🇸",
+"ruta": "serbio"
+},
+"srn": {
+"nombre": "Sranan tongo",
+"bandera": "🇸🇷",
+"ruta": "sranan-tongo"
+},
+"su": {
+"nombre": "Sundanés",
+"bandera": "🇮🇩",
+"ruta": "sundanes"
+},
+"sv": {
+"nombre": "Sueco",
+"bandera": "🇸🇪",
+"familia": "Indoeuropea (germánica)",
+"escritura": "latino",
+"lugar": "Suecia",
+"lat": 62.0,
+"lon": 15.0,
+"dato": "Es comprensible en parte para noruegos y daneses.",
+"ruta": "sueco"
+},
+"sw": {
+"nombre": "Suajili",
+"bandera": "🇹🇿",
+"familia": "Níger-Congo (bantú)",
+"escritura": "latino",
+"lugar": "África oriental",
+"lat": -6.4,
+"lon": 35.0,
+"dato": "Es lengua franca de buena parte de la región.",
+"ruta": "suajili"
+},
+"ta": {
+"nombre": "Tamil",
+"bandera": "🇮🇳",
+"ruta": "tamil"
+},
+"te": {
+"nombre": "Telugu",
+"bandera": "🇮🇳",
+"ruta": "telugu"
+},
+"tet": {
+"nombre": "Tetún",
+"bandera": "🇹🇱",
+"ruta": "tetun"
+},
+"tg": {
+"nombre": "Tayiko",
+"bandera": "🇹🇯",
+"ruta": "tayiko"
+},
+"th": {
+"nombre": "Tailandés",
+"bandera": "🇹🇭",
+"ruta": "tailandes"
+},
+"ti": {
+"nombre": "Tigriña",
+"bandera": "🇪🇷",
+"ruta": "tigrina"
+},
+"tk": {
+"nombre": "Turcomano",
+"bandera": "🇹🇲",
+"ruta": "turcomano"
+},
+"tkl": {
+"nombre": "Tokelauano",
+"bandera": "🇹🇰",
+"ruta": "tokelauano"
+},
+"tl": {
+"nombre": "Filipino",
+"bandera": "🇵🇭",
+"ruta": "filipino"
+},
+"to": {
+"nombre": "Tongano",
+"bandera": "🇹🇴",
+"ruta": "tongano"
+},
+"tpi": {
+"nombre": "Tok pisin",
+"bandera": "🌐",
+"ruta": "tok-pisin"
+},
+"tr": {
+"nombre": "Turco",
+"bandera": "🇹🇷",
+"familia": "Túrquica",
+"escritura": "latino",
+"lugar": "Turquía",
+"lat": 39.0,
+"lon": 35.0,
+"dato": "Forma las palabras añadiendo sufijos en cadena.",
+"ruta": "turco"
+},
+"tt": {
+"nombre": "Tártaro",
+"bandera": "🇷🇺",
+"ruta": "tartaro"
+},
+"tvl": {
+"nombre": "Tuvaluano",
+"bandera": "🇹🇻",
+"ruta": "tuvaluano"
+},
+"ty": {
+"nombre": "Tahitiano",
+"bandera": "🇵🇫",
+"ruta": "tahitiano"
+},
+"ug": {
+"nombre": "Uigur",
+"bandera": "🌐",
+"ruta": "uigur"
+},
+"uk": {
+"nombre": "Ucraniano",
+"bandera": "🇺🇦",
+"familia": "Indoeuropea (eslava)",
+"escritura": "cirílico",
+"lugar": "Ucrania",
+"lat": 49.0,
+"lon": 31.4,
+"dato": "Tiene letras propias como ї y є.",
+"ruta": "ucraniano"
+},
+"ur": {
+"nombre": "Urdu",
+"bandera": "🇵🇰",
+"ruta": "urdu"
+},
+"uz": {
+"nombre": "Uzbeko",
+"bandera": "🇺🇿",
+"ruta": "uzbeko"
+},
+"vi": {
+"nombre": "Vietnamita",
+"bandera": "🇻🇳",
+"familia": "Austroasiática",
+"escritura": "latino",
+"lugar": "Vietnam",
+"lat": 16.0,
+"lon": 107.8,
+"dato": "Es una lengua tonal escrita con diacríticos.",
+"ruta": "vietnamita"
+},
+"wo": {
+"nombre": "Wólof",
+"bandera": "🇸🇳",
+"ruta": "wolof"
+},
+"xh": {
+"nombre": "Xhosa",
+"bandera": "🇿🇦",
+"ruta": "xhosa"
+},
+"yi": {
+"nombre": "Yidis",
+"bandera": "🌐",
+"ruta": "yidis"
+},
+"yo": {
+"nombre": "Yoruba",
+"bandera": "🇳🇬",
+"ruta": "yoruba"
+},
+"zh": {
+"nombre": "Chino",
+"bandera": "🇨🇳",
+"familia": "Sinotibetana",
+"escritura": "caracteres chinos",
+"lugar": "China",
+"lat": 35.0,
+"lon": 105.0,
+"dato": "El mandarín distingue cuatro tonos y uno neutro.",
+"ruta": "chino"
+},
+"zu": {
+"nombre": "Zulú",
+"bandera": "🇿🇦",
+"ruta": "zulu"
+}
+}
