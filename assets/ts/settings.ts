@@ -172,7 +172,7 @@ export async function settingsView(): Promise<View> {
         : null
     );
 
-    // Google Drive block for active profile
+    // Respaldo en Drive
     const lastBackupLabel = active.drive?.lastBackupAt
       ? new Date(active.drive.lastBackupAt).toLocaleString("es", { dateStyle: "short", timeStyle: "short" })
       : "Aún no respaldado";
@@ -188,14 +188,14 @@ export async function settingsView(): Promise<View> {
         )
       ),
       h("p", { class: "muted", style: "margin:0;font-size:var(--fs-xs);line-height:1.5" },
-        "Cada perfil respalda su progreso en su propia carpeta «Basenda» de Google Drive usando permiso restringido (drive.file): la app solo puede acceder a los archivos que ella misma crea con tu autorización."
+        "La app solo accede a los archivos de respaldo que ella misma crea."
       ),
       h("p", { class: "muted", style: "margin:0;font-size:var(--fs-xs)" },
         `Último respaldo en Drive: ${lastBackupLabel}`
       ),
       !driveReady
         ? h("p", { class: "muted", style: "margin:0;font-size:var(--fs-xs)" },
-            isTelegram() ? "En Telegram no se puede iniciar sesión con Google. Usa una cuenta con sincronización, o exporta e importa tu copia desde el navegador." : "Nota técnica: define HUGO_GDRIVE_CLIENT_ID en la compilación (o en hugo.toml → [params.gdrive]) para activar OAuth con Google Drive. Mientras tanto puedes usar la exportación/importación JSON."
+            isTelegram() ? "En Telegram no se puede iniciar sesión con Google. Usa una cuenta con sincronización, o exporta e importa tu copia desde el navegador." : "Google Drive aún no está disponible. Mientras tanto, puedes exportar tu progreso en «Datos»."
           )
         : null,
       h("div", { class: "row", style: "gap:var(--sp-2);flex-wrap:wrap" },
@@ -320,11 +320,11 @@ export async function settingsView(): Promise<View> {
             }, "Eliminar cuenta")
           )
         : null;
+    if (!driveReady) driveBox.querySelectorAll<HTMLButtonElement | HTMLInputElement>("button,input").forEach((el) => { el.disabled = true; });
 
     profilesPanel.replaceChildren(
       h("h3", { class: "h2", style: "margin:0" }, "Cuenta activa y respaldo independiente"),
       h("p", { class: "muted", style: "margin:0;font-size:var(--fs-sm)" },
-        "Esta sección administra únicamente la cuenta activa: su nombre, PIN, configuraciones y respaldo independiente en Google Drive. Para cambiar o crear cuentas usa «Perfil» (móvil) o el menú ☰ (escritorio)."
       ),
       h("div", { class: "setrow" },
         h("label", { for: "prof-active-name", style: "font-weight:600" }, `Cuenta activa: ${active.name}`),

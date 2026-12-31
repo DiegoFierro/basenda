@@ -53,25 +53,27 @@
 }
 
 :root, :root[data-theme="light"] {
-  --c-bg: #ffffff;
-  --c-bg-app: #f6f7fa;
-  --c-surface: #eef0f4;
+  --c-chrome:#4a5180;
+  --cover-l:78%;
+  --c-bg: #fdfcff;
+  --c-bg-app: #f4f3fb;
+  --c-surface: #ebe9f7;
   --c-surface-raised: #ffffff;
-  --c-border: #d8dae2;
+  --c-border: #dbd8ee;
   --c-border-input: #7b829e;
-  --c-text: #2c3143;
-  --c-text-muted: #586079;
-  --c-accent: #3d57d6;
+  --c-text: #3b4060;
+  --c-text-muted: #5f6687;
+  --c-accent: #5563c1;
   --c-on-accent: #ffffff;
-  --c-accent-soft: #e3e8ff;
-  --c-on-accent-soft: #24349a;
+  --c-accent-soft: #e5e6fb;
+  --c-on-accent-soft: #33408f;
   --c-target-text: #00697a;
   --c-bubble-in: #eef0f4;
   --c-on-bubble-in: #2c3143;
   --c-bubble-out: #3d57d6;
   --c-on-bubble-out: #ffffff;
   --c-danger: #b5322a;
-  --c-success: #1b6e45;
+  --c-success: #2c7456;
   --c-warning: #7a5200;
   --shadow-sm: 0 1px 2px rgba(44,49,67,.08);
   --shadow-md: 0 6px 20px rgba(44,49,67,.12);
@@ -80,25 +82,27 @@
 
 @media (prefers-color-scheme: dark) {
 :root:not([data-theme="light"]) {
-    --c-bg: #10131f;
-    --c-bg-app: #0a0c15;
-    --c-surface: #1a1f33;
-    --c-surface-raised: #222840;
-    --c-border: #2f3654;
+    --c-chrome:#23263a;
+    --cover-l:52%;
+    --c-bg: #1e2133;
+    --c-bg-app: #181a29;
+    --c-surface: #282c43;
+    --c-surface-raised: #2e334d;
+    --c-border: #3d4262;
     --c-border-input: #7882a8;
-    --c-text: #e9ebf5;
-    --c-text-muted: #a6adc8;
-    --c-accent: #8ea2ff;
-    --c-on-accent: #0a0c15;
-    --c-accent-soft: #27305e;
-    --c-on-accent-soft: #d6dcff;
+    --c-text: #e6e7f4;
+    --c-text-muted: #b0b5d2;
+    --c-accent: #aab6f4;
+    --c-on-accent: #181a29;
+    --c-accent-soft: #373e69;
+    --c-on-accent-soft: #dfe3ff;
     --c-target-text: #62d2dc;
     --c-bubble-in: #1a1f33;
     --c-on-bubble-in: #e9ebf5;
     --c-bubble-out: #4a63e0;
     --c-on-bubble-out: #ffffff;
     --c-danger: #ff8f86;
-    --c-success: #62d69e;
+    --c-success: #8fd9b6;
     --c-warning: #f0bb4d;
     --shadow-sm: 0 1px 2px rgba(0,0,0,.4);
     --shadow-md: 0 8px 24px rgba(0,0,0,.55);
@@ -107,25 +111,27 @@
 }
 
 :root[data-theme="dark"] {
-  --c-bg: #10131f;
-  --c-bg-app: #0a0c15;
-  --c-surface: #1a1f33;
-  --c-surface-raised: #222840;
-  --c-border: #2f3654;
+  --c-chrome:#23263a;
+  --cover-l:52%;
+  --c-bg: #1e2133;
+  --c-bg-app: #181a29;
+  --c-surface: #282c43;
+  --c-surface-raised: #2e334d;
+  --c-border: #3d4262;
   --c-border-input: #7882a8;
-  --c-text: #e9ebf5;
-  --c-text-muted: #a6adc8;
-  --c-accent: #8ea2ff;
-  --c-on-accent: #0a0c15;
-  --c-accent-soft: #27305e;
-  --c-on-accent-soft: #d6dcff;
+  --c-text: #e6e7f4;
+  --c-text-muted: #b0b5d2;
+  --c-accent: #aab6f4;
+  --c-on-accent: #181a29;
+  --c-accent-soft: #373e69;
+  --c-on-accent-soft: #dfe3ff;
   --c-target-text: #62d2dc;
   --c-bubble-in: #1a1f33;
   --c-on-bubble-in: #e9ebf5;
   --c-bubble-out: #4a63e0;
   --c-on-bubble-out: #ffffff;
   --c-danger: #ff8f86;
-  --c-success: #62d69e;
+  --c-success: #8fd9b6;
   --c-warning: #f0bb4d;
   --shadow-sm: 0 1px 2px rgba(0,0,0,.4);
   --shadow-md: 0 8px 24px rgba(0,0,0,.55);

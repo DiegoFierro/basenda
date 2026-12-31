@@ -1,3 +1,5 @@
+import { getSignedInProfile } from "./profiles";
+import { levelTabs } from "./levels";
 import { confirmWithPassword, coverStyle, deleteCourseForAccount, getFicha, sharePreview } from "./idioma";
 import { buildSidebarDictionaryWidget } from "./dictionary";
 import { app, go, langName, type View } from "./app";
@@ -144,15 +146,23 @@ export async function courseView(slug: string, profile = false): Promise<View> {
         ? `Mazo ${n} · ${lessonTitle}`
         : `Mazo ${n}`;
       const sub = lessonTitle && lessonTitle !== `Mazo ${n}` && lessonTitle !== `Curso ${n}` ? lessonTitle : plural(list.length, "tarjeta", "tarjetas");
-      const step = (href: string, cls: string, face: Node | string, title: string, text: string) =>
-        h(st === "locked" ? "div" : "a", { class: "step " + cls, href: st === "locked" ? null : href, "aria-disabled": st === "locked" ? "true" : null },
-          h("span", { class: "tile" }, face),
-          h("span", { class: "meta" }, h("b", null, title), h("span", null, text)),
-          h("span", { class: "chip-s " + STATUS[st][0] }, resumed ? "En curso" : STATUS[st][1]));
+      // Cada rectángulo lleva sus propios botones; repasar se activa al completarlo.
+      const step = (href: string, cls: string, face: Node | string, title: string, text: string, learn: string, review: string, done: boolean) =>
+        h("div", { class: "step " + cls },
+          h(st === "locked" ? "div" : "a", { class: "step-main", href: st === "locked" ? null : href },
+            h("span", { class: "tile" }, face),
+            h("span", { class: "meta" }, h("b", null, title), h("span", null, text))),
+          h("span", { class: "chip-s " + STATUS[st][0] }, resumed ? "En curso" : STATUS[st][1]),
+          st === "locked" ? null : h("div", { class: "step-actions" },
+            h("a", { class: "btn sm " + (done ? "btn-secondary" : "btn-primary"), href: learn }, "Aprender"),
+            done ? h("a", { class: "btn btn-primary sm", href: review }, "Repasar")
+              : h("button", { type: "button", class: "btn btn-secondary sm", disabled: true, title: "Se activa al completarlo" }, "Repasar")));
       const deckStep = step(`#/c/${slug}/d/${n}`, "step-deck",
         st === "completed" ? icon("check", 26) : st === "locked" ? icon("lock", 20) : String(n),
-        `Mazo ${n}`, sub);
-      const lessonStep = hasLesson ? step(`#/c/${slug}/d/${n}/unit`, "step-lesson", icon("book", 20), "Lección", `Mazo ${n}`) : null;
+        `Mazo ${n}`, sub, `#/c/${slug}/d/${n}/study?deckOnly=1&noReview=1`, `#/c/${slug}/practice/d/${n}`, st === "completed");
+      const unit = `#/c/${slug}/d/${n}/unit`;
+      const lessonStep = hasLesson ? step(unit, "step-lesson", icon("book", 20), "Lección", `Mazo ${n}`, unit, unit,
+        Boolean(localStorage.getItem(`basenda:lesson-done:${getSignedInProfile()?.id}:${slug}:${n}`))) : null;
       const isCurrent = n === next;
       return h("li", { class: "node " + st + (isCurrent ? " is-current" : ""), id: `deck-node-${n}` }, deckStep, lessonStep);
     }));
@@ -198,8 +208,7 @@ export async function courseView(slug: string, profile = false): Promise<View> {
     const containsNext = next !== undefined && deckNumbers.includes(next);
     const isLevelOpen = containsNext || (!levelDecksDone && li === 0);
     pathSections.push(
-      h("details", { class: "level-details", open: isLevelOpen ? true : null },
-        h("summary", { class: "level-pill" }, `${lvl} · ${doneInLevel} de ${deckNumbers.length}`),
+      h("section", { class: "level", "data-label": `${lvl} · ${doneInLevel} de ${deckNumbers.length}`, hidden: !isLevelOpen },
         h("ol", { class: "path", "aria-label": `Mazos nivel ${lvl}` }, ...nodes)));
   }
 
@@ -248,7 +257,7 @@ export async function courseView(slug: string, profile = false): Promise<View> {
       box("Descripción", h("p", null, ficha?.dato ?? "Estamos preparando la ficha de este idioma."),
         ficha?.familia ? h("p", { class: "muted" }, `Familia: ${ficha.familia}. Escritura: ${ficha.escritura}.`) : null,
         ficha?.lat !== undefined ? h("a", { class: "profile-link", target: "_blank", rel: "noopener", href: `https://www.openstreetmap.org/?mlat=${ficha.lat}&mlon=${ficha.lon}#map=4/${ficha.lat}/${ficha.lon}` }, `📍 ${ficha.lugar}`) : null,
-        meta.attribution ? h("p", { class: "muted", style: "font-size:var(--fs-xs)" }, meta.attribution) : null),
+        null),
       box("Estadísticas",
         h("p", null, `${sum.decksDone} de ${sum.decks} mazos · ${sum.learned} de ${sum.total} tarjetas (${coursePct} %) · ${sum.due} por repasar`),
         link(`#/c/${slug}/stats`, "chart", "Ver estadísticas completas"),
@@ -274,11 +283,11 @@ export async function courseView(slug: string, profile = false): Promise<View> {
     h("span", { class: "meta" }, h("b", null, name), h("span", null, `${sum.decksDone} de ${sum.decks} mazos completados`)));
   const action = (href: string, cls: string, label: string) => h("a", { class: "btn " + cls, href }, label);
   const el = h("div", { class: "course-chat" },
+    levelTabs(pathSections),
     ...pathSections,
     h("div", { class: "chat-actions" },
-      next !== undefined ? action(`#/c/${slug}/d/${next}/study`, "btn-primary", `Estudiar con repaso · Mazo ${next}`) : h("span", { class: "chip-s ok" }, "Curso completado"),
-      next !== undefined ? action(`#/c/${slug}/d/${next}/study?deckOnly=1&noReview=1`, "btn-secondary", `Solo mazo ${next}`) : null,
-      sum.learned > 0 ? action(`#/c/${slug}/review?noNew=1`, "btn-secondary", sum.due ? `Solo repaso (${sum.due})` : "Solo repaso") : null,
+      next !== undefined ? action(`#/c/${slug}/d/${next}/study`, "btn-primary lg", sum.learned > 0 ? "Aprender con repaso" : "Aprender")
+        : action(`#/c/${slug}/review?noNew=1`, "btn-primary lg", "Repasar"),
       fullCertUnlocked ? action(`#/c/${slug}/cert`, "btn-secondary", "Certificado") : null));
   return { title: name, head, el, back: "/" };
 }
@@ -330,12 +339,12 @@ export async function deckView(slug: string, n: number): Promise<View> {
   const cardRows: HTMLElement[] = [];
   const row = (c: Card, i: number) => {
     const stage = stageOf(srs.get(c.id));
-    const hasMeta = Boolean(c.cat) || (st !== "locked" && stage !== "new") || (st !== "locked" && voice);
+    const hasMeta = Boolean(c.cat && c.cat !== "!") || (st !== "locked" && (stage === "mature" || stage === "suspended")) || (st !== "locked" && voice);
     const el = h("div", { class: "crow", "data-pos": c.pos },
       h("div", { class: "grow" }, h("div", { class: "t", lang: meta.target_lang }, c.tgt[0], meta.has_ipa && c.ipa ? h("span", { class: "q-ipa" }, `  /${c.ipa}/`) : null), h("div", { class: "muted" }, c.src.join(", "))),
       hasMeta ? h("div", { class: "crow-meta" },
-        c.cat ? h("span", { class: "chip-s" }, c.cat) : null,
-        st !== "locked" && stage !== "new" ? h("span", { class: "chip-s " + (stage === "mature" ? "ok" : "acc") }, { learning: "Aprendiendo", young: "Recientes", mature: "Dominada", suspended: "Suspendida", new: "" }[stage]) : null,
+        c.cat && c.cat !== "!" ? h("span", { class: "chip-s" }, c.cat) : null,
+        st !== "locked" && (stage === "mature" || stage === "suspended") ? h("span", { class: "chip-s " + (stage === "mature" ? "ok" : "acc") }, { learning: "Aprendiendo", young: "Recientes", mature: "Dominada", suspended: "Suspendida", new: "" }[stage]) : null,
         st !== "locked" && voice ? h("button", { class: "iconbtn", type: "button", "aria-label": `Escuchar ${c.tgt[0]}`, onClick: () => void speak(c.tgt[0], meta.target_lang, app.settings.ttsRate) }, icon("volume")) : null) : null);
     cardRows[i] = el;
     return el;
@@ -346,7 +355,7 @@ export async function deckView(slug: string, n: number): Promise<View> {
   let playTimer: number | null = null;
   let playRate = app.settings.ttsRate;
 
-  const playerStatus = h("span", { class: "muted", style: "font-size:var(--fs-xs)" }, `Escuchar vocabulario (${list.length})`);
+  const playerStatus = h("span", { class: "muted", style: "font-size:var(--fs-xs)" }, "");
   const hasReading = levelLessons.some((u) => u.deck === n);
   const playBtn = h("button", { class: "btn btn-secondary sm", type: "button", "aria-label": "Escuchar todo el mazo" }, icon("play", 16), "Escuchar mazo");
   const stopBtn = h("button", { class: "btn btn-ghost sm", type: "button", style: "display:none", "aria-label": "Detener reproducción" }, icon("stop", 16), "Detener");
@@ -362,7 +371,7 @@ export async function deckView(slug: string, n: number): Promise<View> {
     playingIndex = -1;
     playBtn.replaceChildren(icon("play", 16), "Escuchar mazo");
     stopBtn.style.display = "none";
-    playerStatus.textContent = `Escuchar vocabulario (${list.length})`;
+    playerStatus.textContent = "";
   };
 
   const playNext = async () => {
@@ -415,18 +424,16 @@ export async function deckView(slug: string, n: number): Promise<View> {
   const cta = st === "locked" && app.settings.strictSequence !== false
     ? h("div", { class: "banner" }, icon("lock", 16), " Completa el curso anterior para desbloquear este.", " ", h("a", { href: `#/c/${slug}/d/${order[order.indexOf(n) - 1]}` }, `Ir al mazo ${order[order.indexOf(n) - 1]}`))
     : h("div", { class: "hero-cta" },
-        st !== "completed"
-          ? h("a", { class: "btn btn-primary lg", href: `#/c/${slug}/d/${n}/study` }, icon("route", 18), resume ? "Continuar mazo" : "Curso")
-          : null,
-        h("a", { class: st === "completed" ? "btn btn-primary lg" : "btn btn-secondary lg", href: `#/c/${slug}/d/${n}/study?deckOnly=1&noReview=1` }, icon("book", 16), "Solo mazo"),
-        h("a", { class: "btn btn-secondary lg", href: `#/c/${slug}/review?noNew=1` }, icon("repeat", 16), "Solo repaso"));
+        h("a", { class: st === "completed" ? "btn btn-secondary lg" : "btn btn-primary lg", href: `#/c/${slug}/d/${n}/study?deckOnly=1&noReview=1` }, icon("book", 16), "Aprender"),
+        st === "completed"
+          ? h("a", { class: "btn btn-primary lg", href: `#/c/${slug}/practice/d/${n}` }, icon("repeat", 16), "Repasar")
+          : h("button", { type: "button", class: "btn btn-secondary lg", disabled: true, title: "Se activa al aprender el mazo" }, icon("repeat", 16), "Repasar"));
 
   const el = h("div", { class: "stack" },
     h("div", { class: "card course-hero" },
-      h("p", { class: "kicker" }, `${name} · mazo ${n} de ${order.length}`),
+      h("p", { class: "kicker" }, `${plural(list.length, "tarjeta", "tarjetas")} · mazo ${n} de ${order.length}`),
       hasReading ? h("p", { class: "muted" }, "Explicación → tarjetas y sus ejercicios → ejercicios de la lección → repaso.") : null,
-      h("h2", { class: "lang-title" }, `Mazo ${n}`),
-      h("p", { class: "kicker" }, `${plural(list.length, "tarjeta", "tarjetas")} (máximo 20 por mazo)`),
+      list.some((c) => c.cat === "!") ? h("p", { class: "muted", style: "font-size:var(--fs-xs)" }, "Algunas traducciones son automáticas y pueden tener errores.") : null,
       cta,
       playerBar),
     h("div", { class: "card" }, ...list.map((c, i) => row(c, i))));

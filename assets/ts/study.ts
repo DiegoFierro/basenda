@@ -1,3 +1,4 @@
+import { flashcard } from "./flashcard";
 import { loadManualLessonFile } from "./lessons";
 import { inTopic, TOPICS } from "./topics";
 /* Sesiones: estudio de un curso, repaso por vencimiento y práctica libre. Modo concentración, teclado completo, deshacer. */
@@ -41,7 +42,7 @@ export async function sessionView(slug: string, kind: Kind): Promise<View> {
   const notes = new Map(notesArr.map((n) => [n.pos, n.text]));
   const skills: Skill[] = voice ? ["quiz", "listen", "write"] : ["quiz", "write"];
   const tl = meta.target_lang, name = courseName(meta), now = Date.now();
-  const backPath = kind.mode === "study" || (kind.mode === "practice" && kind.deck) ? `/c/${slug}/d/${kind.deck}` : `/c/${slug}`;
+  const backPath = `/c/${slug}`;
 
   /* ---------- construir o reanudar ---------- */
   let session: Session | undefined; let resumed = false;
@@ -156,21 +157,19 @@ export async function sessionView(slug: string, kind: Kind): Promise<View> {
   function renderPresent(ids: string[]) {
     const list = ids.map((id) => byId.get(id)!);
     const go1 = () => { s = advancePresent(s); void persist(); render(); };
-    root.replaceChildren(top(), h("div", { class: "s-label" }, `${s.mode === "study" ? `Curso ${sessionDeck}` : ""} · Aprende estas ${list.length}`),
-      h("div", { class: "present-list" }, ...list.map((c) => {
-        const nt = noteOf(c);
-        return h("div", { class: "pcard" },
-          iconBtn("volume", `Escuchar ${c.tgt[0]}`, () => say(c)),
-          h("div", { class: "grow" }, h("div", { class: "t", lang: tl }, c.tgt[0], meta!.has_ipa && c.ipa ? h("span", { class: "q-ipa" }, `  /${c.ipa}/`) : null),
-            h("div", { class: "sub" }, c.src.join(", "), c.tgt.length > 1 ? ` · también: ${c.tgt.slice(1, 3).join(", ")}` : ""),
-            c.def && meta!.has_ipa ? h("div", { class: "sub", lang: "en" }, c.def) : null,
-            renderCognateSupport(c, cog, true),
-            nt ? h("div", { class: "sub" }, `📝 ${nt}`) : null),
-          c.cat ? h("span", { class: "chip-s" }, c.cat) : null,
-          iconBtn("note", `Nota sobre ${c.tgt[0]}`, () => void openNote(slug, c, (t) => { notes.set(c.pos, t); renderPresent(ids); })));
-      })),
-      h("div", { class: "s-actions" }, h("span", { class: "grow kicker" }, "Intenta memorizarlas; enseguida las pondremos a prueba."), h("button", { class: "btn btn-primary lg", type: "button", id: "go", onClick: go1 }, "Probar lo aprendido ", h("kbd", null, "Enter"))));
-    (document.getElementById("go") as HTMLElement | null)?.focus();
+    let i = 0;
+    const show = () => {
+      const c = list[i];
+      const last = i === list.length - 1;
+      root.replaceChildren(top(), h("div", { class: "s-label" }, `${s.mode === "study" ? `Curso ${sessionDeck} · ` : ""}Tarjeta ${i + 1} de ${list.length}`),
+        h("div", { class: "flash-wrap" }, flashcard(c, tl, Boolean(meta!.has_ipa), [renderCognateSupport(c, cog, true),
+          h("button", { type: "button", class: "btn btn-ghost sm", onClick: () => void openNote(slug, c, (t) => { notes.set(c.pos, t); show(); }) }, noteOf(c) ? `📝 ${noteOf(c)}` : "Añadir nota")])),
+        h("div", { class: "s-actions" },
+          i > 0 ? h("button", { class: "btn btn-secondary lg", type: "button", onClick: () => { i--; show(); } }, "Anterior") : null,
+          h("button", { class: "btn btn-primary lg grow", type: "button", id: "go", onClick: () => { if (last) go1(); else { i++; show(); } } }, last ? "Practicar" : "Siguiente")));
+      document.getElementById("go")?.focus();
+    };
+    show();
   }
 
 
@@ -339,7 +338,7 @@ export async function sessionView(slug: string, kind: Kind): Promise<View> {
       h("div", { class: "s-label" }, `${s.mode === "study" ? `Curso ${sessionDeck} · ` : ""}Unir parejas (${list.length})`),
       statusMsg,
       grid,
-      h("div", { class: "s-actions" },
+      h("div", { class: "s-actions desktop-only" },
         h("span", { class: "grow kicker" }, "Usa el ratón o las flechas (↑ ↓ ← →) y Enter, o las teclas numéricas."),
       )
     );
@@ -467,8 +466,8 @@ export async function sessionView(slug: string, kind: Kind): Promise<View> {
     root.querySelector(".s-actions")?.remove();
     const acts = h("div", { class: "s-actions" },
       h("button", { class: "btn btn-primary lg", type: "button", id: "next", onClick: next }, isDone(s) ? "Terminar " : "Continuar ", h("kbd", null, "Enter")),
-      iconBtn("volume", "Escuchar (R)", () => say(c)),
-      iconBtn("slow", "Escuchar lento (Shift+R)", () => saySlow(c)),
+      sh.item.skill === "listen" ? null : iconBtn("volume", "Escuchar (R)", () => say(c)),
+      sh.item.skill === "listen" ? null : iconBtn("slow", "Escuchar lento (Shift+R)", () => saySlow(c)),
       iconBtn("note", "Añadir nota (N)", () => void openNote(slug, c, (t) => { notes.set(c.pos, t); renderFeedback(sh); })),
       kind.mode === "review" ? h("button", { class: "btn btn-ghost sm", type: "button", onClick: () => void suspend(c) }, "Suspender tarjeta ", h("kbd", null, "S")) : null);
     const kept = [...root.children].filter((x) => !x.matches(".s-top, .s-actions"));

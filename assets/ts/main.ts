@@ -469,10 +469,15 @@ const info = h("aside", { class: "pane-info", "aria-label": "Resumen" });
 const drawerBackdrop = h("div", { class: "drawer-backdrop", "aria-hidden": "true", onClick: () => closeDrawer() });
 const shell = h("div", { class: "shell" }, drawerBackdrop, listPane, main, info);
 const tabbar = h("nav", { class: "tabbar", "aria-label": "Principal" });
-const fabStack = h("div", { class: "fab-stack", "aria-label": "Acciones rápidas" },
-  h("a", { class: "fab", href: "#/diccionario", title: "Diccionario", "aria-label": "Abrir diccionario" }, icon("cards", 20)),
-  h("a", { class: "fab fab-primary", href: "#/store", title: "Explorar cursos", "aria-label": "Explorar cursos" }, "+")
-);
+const fabMenu = h("div", { class: "fab-menu" },
+  h("a", { class: "fab-item", href: "#/diccionario" }, icon("cards", 18), "Diccionario"),
+  h("a", { class: "fab-item", href: "#/store" }, icon("down", 18), "Store"));
+const setFab = (open: boolean) => { fabStack.classList.toggle("is-open", open); fabToggle.setAttribute("aria-expanded", String(open)); };
+const fabToggle = h("button", { type: "button", class: "fab fab-primary", "aria-label": "Acciones rápidas", "aria-expanded": "false", onClick: () => setFab(!fabStack.classList.contains("is-open")) }, "+");
+const fabStack = h("div", { class: "fab-stack" }, fabMenu, fabToggle);
+window.addEventListener("hashchange", () => setFab(false));
+document.addEventListener("click", (e) => { if (!fabToggle.contains(e.target as Node)) setFab(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") setFab(false); });
 const appFrame = h("div", { class: "app-frame" }, shell, fabStack, tabbar);
 root.append(appFrame);
 
@@ -814,7 +819,7 @@ async function drawNav(r: R) {
       h("span", { class: "tabbar-ico" }, h("span", { class: "tab-avatar", style: `background:${me?.color ?? "var(--c-accent)"}` }, me?.name.charAt(0).toUpperCase() ?? "P")),
       h("span", { class: "tabbar-lbl" }, "Perfil")));
   }
-  fabStack.firstElementChild?.setAttribute("href", r.slug ? `#/diccionario/${r.slug}` : "#/diccionario");
+  fabMenu.firstElementChild?.setAttribute("href", r.slug ? `#/diccionario/${r.slug}` : "#/diccionario");
 
   syncFooter();
 }

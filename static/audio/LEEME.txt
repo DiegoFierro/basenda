@@ -1,0 +1,2 @@
+Grabaciones: static/audio/<curso>/<archivo>.mp3
+Registrar en index.json: {"fr": {"accepter": "accepter.mp3"}}

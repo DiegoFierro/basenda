@@ -246,7 +246,7 @@ export async function renderList(host: HTMLElement, current?: string) {
 
   paintRows();
   const menuBtn = h("button", { type: "button", class: "iconbtn menu-btn", "aria-label": "Abrir menú", onClick: () => window.dispatchEvent(new CustomEvent("basenda:open-menu")) }, "☰");
-  host.replaceChildren(head, h("div", { class: "list-top" }, menuBtn, search), body);
+  host.replaceChildren(head, h("div", { class: "app-brand" }, h("img", { src: "icon.svg", alt: "", width: 28, height: 28 }), "Basenda"), h("div", { class: "list-top" }, menuBtn, search), body);
 }
 
 function updateRow(c: CourseMeta, host: HTMLElement, current?: string) {
@@ -477,9 +477,6 @@ export async function storeView(): Promise<View> {
     title: "Store",
     back: "/",
     el: h("div", { class: "stack" },
-      h("div", { class: "card course-hero" },
-        h("h2", { class: "lang-title" }, "Store de cursos"),
-        h("p", { class: "kicker" }, "Comienza un curso ya descargado en el sistema o descarga nuevos idiomas para estudiarlos sin conexión.")),
       search,
       filterHost,
       listHost),

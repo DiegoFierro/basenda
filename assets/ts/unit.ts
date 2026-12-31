@@ -1,4 +1,6 @@
 /* Cursos: sección de lecciones del curso y vista de aprendizaje a pantalla completa paso a paso. */
+import { getSignedInProfile } from "./profiles";
+import { flashcard } from "./flashcard";
 import { app, go, type View } from "./app";
 import { buildLessonUnit, discoverManualLessons, getLevelForDeck, loadManualLessonFile } from "./lessons";
 import { gradeWrite } from "./grade";
@@ -88,7 +90,7 @@ export async function unitView(slug: string, lessonNum = 1): Promise<View> {
 
   const voice = await hasVoice(meta.target_lang).catch(() => false);
   const tl = meta.target_lang;
-  const lessonsListPath = `/c/${slug}/d/${lessonNum}`;
+  const lessonsListPath = `/c/${slug}`;
 
   let popoverEl: HTMLElement | null = null;
   const closePopover = () => {
@@ -305,6 +307,17 @@ export async function unitView(slug: string, lessonNum = 1): Promise<View> {
       });
     }
 
+    deckList.forEach((c, i) => {
+      steps.push({
+        kind: "explain",
+        label: `Vocabulario (${i + 1}/${deckList.length})`,
+        render: (onNext, isLast) => [
+          h("div", { class: "flash-wrap session-step-card" }, flashcard(c, meta.target_lang, Boolean(meta.has_ipa))),
+          h("div", { class: "s-actions" }, h("button", { type: "button", class: "btn btn-primary lg grow", onClick: onNext }, isLast ? "Finalizar curso" : "Siguiente")),
+        ],
+      });
+    });
+
     if (unitData.singleQuiz) {
       const sq = unitData.singleQuiz;
       steps.push({
@@ -450,11 +463,14 @@ export async function unitView(slug: string, lessonNum = 1): Promise<View> {
     });
 
     steps.splice(0, steps.length, ...steps.filter((x) => (x.kind === "quiz") === (part === "ex")));
-    let stepIdx = 0;
+    const resumeKey = `basenda:lesson:${getSignedInProfile()?.id}:${slug}:${lessonNum}`;
+    let stepIdx = Number(localStorage.getItem(resumeKey)) || 0;
+    if (stepIdx >= steps.length) stepIdx = 0;
 
     const paintStep = () => {
       closePopover();
-      const pct = Math.min(100, Math.round(((stepIdx + 1) / Math.max(1, steps.length)) * 100));
+      localStorage.setItem(resumeKey, String(stepIdx));
+      const pct = Math.min(100, Math.round((stepIdx / Math.max(1, steps.length)) * 100));
       const topBar = h("div", { class: "s-top" },
         iconBtn("x", "Salir del curso", () => go(lessonsListPath)),
         h("div", {
@@ -468,6 +484,7 @@ export async function unitView(slug: string, lessonNum = 1): Promise<View> {
         iconBtn("keyboard", "Atajos de teclado (?)", () => window.dispatchEvent(new CustomEvent("basenda:shortcuts"))));
 
       if (stepIdx >= steps.length) {
+        localStorage.setItem(`basenda:lesson-done:${getSignedInProfile()?.id}:${slug}:${lessonNum}`, "1");
         /* Tras la explicación vienen las tarjetas; los ejercicios de la lectura llegan al final de estas. */
         if (part !== "ex") { go(`/c/${slug}/d/${unitData.deck}/study?leido=1`); return; }
         const doneBar = h("div", { class: "s-top" },

@@ -215,8 +215,8 @@ function createExamRunner(opts: {
       h("a", { class: "iconbtn", href: `#/c/${slug}`, "aria-label": exitLabel }, icon("x")),
       h("div", { class: "progress", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": pct },
         h("i", { style: `width:${pct}%` })),
-      statusChip,
-      h("span", { class: "kicker" }, `${step + 1}/${questions.length}`));
+      statusChip);
+    const label = h("div", { class: "s-label" }, `Examen · Pregunta ${step + 1} de ${questions.length}`);
 
     const cardEl = h("div", { class: "q-card" });
     const actionsEl = h("div", { class: "s-actions" });
@@ -326,7 +326,7 @@ function createExamRunner(opts: {
       });
       cardEl.append(input);
       actionsEl.append(h("button", { class: "btn btn-primary lg", type: "button", onClick: checkCloze }, "Comprobar"));
-      root.replaceChildren(top, cardEl, actionsEl);
+      root.replaceChildren(top, label, cardEl, actionsEl);
       input.focus();
     }
   };

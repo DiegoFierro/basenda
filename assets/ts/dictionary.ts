@@ -1,3 +1,4 @@
+import { dictRow, fold, matches, POS, ready } from "./dictsearch";
 import { isUserSignedIn } from "./gdrive";
 import { rememberRecent, recentRank } from "./recent";
 import { app, langName, type View } from "./app";
@@ -102,7 +103,7 @@ export async function dictionaryView(slug?: string): Promise<View> {
         h("div", { class: "muted" }, srcArr.join(", ")),
         h("div", { class: "muted", style: "font-size:var(--fs-xs)" }, `${cName} · ${langName(targetLang)}`)),
       h("div", { class: "crow-meta" },
-        card.cat ? h("span", { class: "chip-s" }, card.cat) : null,
+        card.cat && card.cat !== "!" ? h("span", { class: "chip-s" }, card.cat) : null,
         word
           ? iconBtn("volume", `Escuchar ${word}`, () => {
               void checkVoice(targetLang).then((ok) => {
@@ -113,47 +114,30 @@ export async function dictionaryView(slug?: string): Promise<View> {
           : null));
   };
 
+  let mode = "has";
+  let side = "all";
+  let pos = "";
   const fill = () => {
-    const nq = norm(q.trim());
-    const filtered = nq ? entries.filter((e) => getSearchKey(e).includes(nq)) : entries;
-    counter.textContent = `${plural(filtered.length, "palabra", "palabras")} en el diccionario`;
-
-    const emptyTitle = offlineBlocked
-      ? "Idioma no descargado para uso sin conexión"
-      : isOffline && !entries.length
-        ? "Sin diccionarios descargados"
-        : "Sin entradas";
-    const emptyDesc = offlineBlocked
-      ? "Conéctate a internet para consultar este diccionario en línea o descarga el curso en Store para usarlo sin conexión."
-      : isOffline && !entries.length
-        ? "Estás sin conexión. Para consultar un diccionario offline, primero debes tener descargado el idioma en Store."
-        : entries.length
-          ? "Prueba con otra palabra o selecciona otro idioma."
-          : "No hay entradas cargadas todavía.";
-
-    list.replaceChildren(
-      ...(filtered.length
-        ? filtered.slice(0, shown).map(renderRow)
-        : [empty(emptyTitle, emptyDesc, !entries.length ? h("a", { class: "btn btn-primary", href: "#/store" }, "Ir a Store") : undefined)])
-    );
-    if (filtered.length > shown) {
-      list.append(
-        h("button", {
-          class: "btn btn-secondary",
-          type: "button",
-          onClick: () => {
-            shown += PAGE;
-            fill();
-          },
-        }, `Mostrar más (${filtered.length - shown})`)
-      );
-    }
+    const nq = fold(q);
+    if (!nq) { counter.textContent = ""; list.replaceChildren(); return; }
+    const found = entries.filter((e) => matches(e.card, nq, mode, side, pos));
+    counter.textContent = found.length === 1 ? "1 resultado" : `${found.length} resultados`;
+    list.replaceChildren(...found.slice(0, shown).map((e) => dictRow(e.card, selectedSlug ?? "", e.targetLang, e.targetLang === "en")));
+    if (found.length > shown) list.append(h("button", { class: "btn btn-secondary", type: "button", onClick: () => { shown += PAGE; fill(); } }, "Mostrar más"));
   };
+  const pick = (label: string, options: string[][], set: (v: string) => void) =>
+    h("select", { class: "input", "aria-label": label, onChange: (e: Event) => { set((e.target as HTMLSelectElement).value); shown = PAGE; fill(); } },
+      ...options.map(([v, t]) => h("option", { value: v }, t)));
+  const filters = h("div", { class: "dict-filters" },
+    pick("Tipo de búsqueda", [["has", "Contiene"], ["exact", "Palabra exacta"], ["start", "Empieza por"], ["end", "Termina en"]], (v) => { mode = v; }),
+    pick("Buscar en", [["all", "Ambos idiomas"], ["tgt", "Solo el idioma"], ["es", "Solo español"]], (v) => { side = v; }),
+    pick("Categoría", [["", "Toda categoría"], ...POS.map((p) => [p, p])], (v) => { pos = v; }));
+  await ready;
 
   const search = h("input", {
     class: "input",
     type: "search",
-    placeholder: "Buscar palabra, traducción o pronunciación...",
+    placeholder: "Escribe una palabra…",
     "aria-label": "Buscar en el diccionario",
     id: "dict-search",
     autocomplete: "off",
@@ -187,7 +171,7 @@ export async function dictionaryView(slug?: string): Promise<View> {
   window.addEventListener("offline", onNetChange);
 
   return {
-    title: slug ? `Diccionario · ${courseTitle}` : "Diccionario",
+    title: slug ? `Diccionario · ${(availableCourses.find((c) => c.slug === slug) ? courseName(availableCourses.find((c) => c.slug === slug)!) : courseTitle)}` : "Diccionario",
     back: slug ? `/c/${slug}` : "/",
     info: null,
     cleanup: () => {
@@ -195,18 +179,13 @@ export async function dictionaryView(slug?: string): Promise<View> {
       window.removeEventListener("offline", onNetChange);
     },
     el: h("div", { class: "stack" },
-      h("div", { class: "card stack", style: "gap:var(--sp-2)" },
-        h("div", { class: "row between wrap", style: "gap:var(--sp-2)" },
-          h("h2", { class: "h2", style: "margin:0" }, slug ? `Diccionario · ${courseTitle}` : "Diccionario")),
-        h("p", { class: "muted", style: "margin:0;font-size:var(--fs-sm)" },
-          isOffline
-            ? "Modo sin conexión: solo se muestran los diccionarios de los idiomas descargados en este dispositivo."
-            : "Consulta léxica abierta en línea. Para usar un diccionario sin conexión, descarga el idioma desde Store.")),
+      isOffline ? h("p", { class: "muted" }, "Sin conexión: solo están los idiomas descargados.") : null,
       h("div", { class: "cards-toolbar" },
         h("div", { class: "grow" }, search),
         ...(langSel ? [langSel] : [])),
+      filters,
       counter,
-      h("div", { class: "card" }, list)),
+      list),
   };
 }
 
@@ -226,7 +205,7 @@ export function buildSidebarDictionaryWidget(slug?: string): HTMLElement {
   const indexEntries = (list: DictionaryEntry[]) =>
     list.map((entry) => ({
       entry,
-      key: norm([...(entry.card.tgt ?? []), ...(entry.card.src ?? []), entry.card.en ?? ""].join(" ")),
+      key: norm([...(entry.card.tgt ?? []), ...(entry.card.src ?? []), ""].join(" ")),
     }));
 
   const ensureEntries = async () => {

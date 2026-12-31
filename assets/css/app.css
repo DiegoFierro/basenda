@@ -1251,7 +1251,7 @@ body:not(.is-landing)[data-route="home"] .header{display:none !important}
 }
 @media (max-width:1023px){body[data-route="settings"] .pane-main>.content,body[data-route="info"] .pane-main>.content{padding-bottom:150px}}
 /* Fichas de idioma, portadas y compartir */
-.cover{width:100%;height:170px;flex:none;border-radius:var(--r-md);background:hsl(var(--hue) 55% 45%) center/cover}
+.cover{width:100%;height:170px;flex:none;border-radius:var(--r-md);background:hsl(var(--hue) 55% var(--cover-l)) center/cover}
 .profile-head.has-cover{margin-top:-60px;position:relative}.profile-head.has-cover .chat-avatar{border:4px solid var(--c-bg-app)}
 .idioma{max-width:760px;margin:0 auto;padding:var(--sp-4);text-align:center}
 .idioma .flag{font-size:3.5rem;line-height:96px;width:96px;margin:-48px auto 0;border-radius:50%;background:var(--c-surface);position:relative}
@@ -1262,8 +1262,8 @@ body:not(.is-landing)[data-route="home"] .header{display:none !important}
 .share .cover{height:110px;margin-bottom:var(--sp-3)}.share::backdrop{background:rgba(0,0,0,.5)}
 a.lang-flag-tile{text-decoration:none;color:inherit}
 /* Cabecera, menú y pie: mismos colores oscuros también en modo claro */
-.header,.tabbar,.site-footer{--c-bg:#10131f;--c-bg-app:#10131f;--c-surface:#1a1f33;--c-surface-raised:#222840;--c-border:#2f3654;--c-text:#e9ebf5;--c-text-muted:#a6adc8;--c-accent:#8ea2ff;--c-on-accent:#0a0c15;--c-accent-soft:#27305e;--c-on-accent-soft:#d6dcff;color:var(--c-text)}
-.app-frame .header,.app-frame .pane-main>.header,.app-frame .tabbar,.header.public-header{background:#10131f}
+.header,.tabbar,.site-footer{--c-bg:var(--c-chrome);--c-bg-app:var(--c-chrome);--c-surface:color-mix(in srgb,var(--c-chrome),#fff 8%);--c-surface-raised:color-mix(in srgb,var(--c-chrome),#fff 14%);--c-border:color-mix(in srgb,var(--c-chrome),#fff 18%);--c-text:#f1f2fb;--c-text-muted:#d0d3ea;--c-accent:#c3ccff;--c-on-accent:#20233a;--c-accent-soft:color-mix(in srgb,var(--c-chrome),#fff 20%);--c-on-accent-soft:#eef0ff;color:var(--c-text)}
+.app-frame .header,.app-frame .pane-main>.header,.app-frame .tabbar,.header.public-header{background:var(--c-chrome)}
 body.is-landing .desktop-appbar{display:flex}
 @media (max-width:480px){body.is-landing .desktop-appbar .btn.sm svg{display:none}}
 /* Página pública de idioma */
@@ -1288,3 +1288,60 @@ a.step:hover{transform:translateY(-2px);border-color:var(--c-accent)}
 .level-details>summary{letter-spacing:.04em;border:1px solid var(--c-border)}
 @media (min-width:1024px){.course-chat{width:100%;max-width:920px;margin:0 auto}}
 .header.public-header{padding-block:var(--sp-2)}
+/* Menos ruido visual */
+.app-brand{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-1);font-weight:800;font-size:var(--fs-lg)}
+body:not(.is-landing)[data-route="home"] .header{display:none}
+.crow{flex-wrap:nowrap}.crow>.grow{min-width:0;overflow-wrap:anywhere}.crow-meta{flex:none}
+.player-bar>.muted:empty{display:none}
+body[data-route="deck"] .pane-main>.content{padding-bottom:150px}
+@media (pointer:coarse),(max-width:1023px){.desktop-only,.s-actions kbd,[aria-label^="Atajos de teclado"]{display:none !important}}
+@media (max-width:600px){.s-actions .grow.kicker{flex:1 0 100%;text-align:center}}
+/* Botón único de acciones */
+.fab,.fab-item{-webkit-tap-highlight-color:transparent}.fab:focus:not(:focus-visible){outline:none}.fab:focus-visible{border-radius:50%}
+.fab-stack .fab{transition:transform .25s}.fab-stack.is-open .fab{transform:rotate(45deg)}
+.fab-menu{display:flex;flex-direction:column;align-items:flex-end;gap:var(--sp-2);visibility:hidden;opacity:0;transform:translateY(12px);transition:.2s}
+.fab-stack.is-open .fab-menu{visibility:visible;opacity:1;transform:none}
+.fab-item{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-3) var(--sp-4);border-radius:var(--r-pill);background:var(--c-surface-raised);color:var(--c-text);box-shadow:var(--shadow-md);text-decoration:none;font-weight:700}
+.fab-stack{align-items:flex-end}
+/* Tarjetas y diccionario */
+.flash-wrap{display:flex;flex-direction:column;align-items:center;gap:var(--sp-3);width:100%}
+.flash{display:flex;flex-direction:column;align-items:center;gap:var(--sp-3);width:min(460px,100%)}
+.flash-face{width:100%;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-3);padding:var(--sp-5);border:1px solid var(--c-border);border-radius:24px;background:var(--c-surface-raised);color:inherit;font:inherit;box-shadow:var(--shadow-md);cursor:pointer}
+.flash-word{font-size:2.2rem;font-weight:800;overflow-wrap:anywhere}.flash-mean{font-size:var(--fs-lg);margin:0}
+.flash-back[hidden],.flash-hint[hidden]{display:none}
+.dict-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:var(--sp-2)}
+.dict-row{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) 0;border-bottom:1px solid var(--c-border)}
+[hidden]{display:none !important}
+/* Tarjeta de aprendizaje */
+.flash{position:relative;width:min(640px,100%);min-height:min(440px,58dvh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-3);padding:var(--sp-6) var(--sp-4);border:1px solid var(--c-border);border-radius:24px;background:var(--c-surface-raised);box-shadow:var(--shadow-md);text-align:center;cursor:pointer}
+.flash-face{min-height:0;width:100%;border:0;background:none;box-shadow:none;padding:var(--sp-3)}
+.flash-back{display:flex;flex-direction:column;align-items:center;gap:var(--sp-3)}
+.flash .speak{position:absolute;top:var(--sp-3);right:var(--sp-3)}
+/* Store en filas compactas */
+body[data-route="store"] .pane-main>.content{max-width:1100px}
+.store-card-grid{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:var(--sp-2)}
+.store-card{flex-direction:row;flex-wrap:wrap;align-items:center;padding:var(--sp-3);gap:var(--sp-2) var(--sp-3)}
+.store-card-top{flex:1;gap:var(--sp-3)}.store-card-flag{width:48px;height:48px;border-radius:50%;font-size:1.5rem}
+.store-card-name{font-family:inherit;font-size:var(--fs-md)}
+.store-card-footer{flex-direction:column;align-items:flex-end;gap:var(--sp-1);margin:0}
+.store-card-progress{order:3;flex-basis:100%}
+.store-filters{flex-wrap:nowrap;overflow-x:auto}.store-filter{flex:none}
+/* Ajustes: aprovechar el ancho */
+@media (min-width:1024px){body[data-route="settings"] .pane-main>.content{max-width:1200px;width:100%}}
+/* Niveles y botones de cada mazo */
+.level-tabs{display:flex;justify-content:center;flex-wrap:wrap;gap:var(--sp-2);margin-bottom:var(--sp-3)}
+.level-pill{padding:var(--sp-1) var(--sp-4);border:1px solid var(--c-border);border-radius:var(--r-pill);background:var(--c-surface);color:inherit;font:inherit;font-weight:700;font-size:var(--fs-sm);cursor:pointer}
+.level-pill[aria-pressed="true"]{background:var(--c-accent-soft);border-color:var(--c-accent)}
+.step{flex-wrap:wrap}
+.step-main{flex:1;min-width:150px;display:flex;align-items:center;gap:var(--sp-3);color:inherit;text-decoration:none}
+.step-actions{display:flex;gap:var(--sp-2)}
+.node.locked .step-main{cursor:default}
+@media (max-width:600px){.step-actions{flex-basis:100%}.step-actions>*{flex:1;justify-content:center}}
+/* Escritorio: misma estructura que en móvil, con tarjetas más altas */
+.step-actions{flex-basis:100%}.step-actions>*{flex:1;justify-content:center}
+@media (min-width:601px){
+  .course-chat{max-width:680px}
+  .step{padding:var(--sp-4) var(--sp-5);row-gap:var(--sp-4)}
+  .step .tile{width:60px;height:60px}
+  .step .meta b{font-size:var(--fs-lg)}
+}
