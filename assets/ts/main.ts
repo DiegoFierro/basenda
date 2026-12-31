@@ -1,3 +1,4 @@
+import { initArrows } from "./arrows";
 import { rememberRecent } from "./recent";
 import { app, applyAppearance, type View } from "./app";
 import { basenjiIconSvg } from "./flags";
@@ -486,6 +487,19 @@ isDesktop.addEventListener("change", () => { if (!STUDY_ROUTES.has(parse().name)
 // Si en otra pestaña se cambia de cuenta o se cierra la sesión, esta se actualiza.
 window.addEventListener("storage", (e) => { if (e.key === "basenda:session_active_profile:v1") location.reload(); });
 
+/** Entrada del menú que alterna entre modo claro y oscuro. */
+function modeItem(): HTMLElement {
+  const content = () => [icon(isDarkTheme() ? "sun" : "moon", 20), isDarkTheme() ? "Modo claro" : "Modo oscuro"];
+  const btn = h("button", { type: "button", class: "side-item", onClick: async () => {
+    app.settings.theme = toggleVisitorTheme();
+    await saveSettings(app.settings);
+    applyAppearance(app.settings);
+    btn.replaceChildren(...content());
+    if (parse().name === "settings") app.rerender();
+  } }, ...content());
+  return btn;
+}
+
 /** Menú lateral de escritorio, al estilo de Telegram. */
 function openSideMenu() {
   const me = getSignedInProfile();
@@ -501,12 +515,7 @@ function openSideMenu() {
     item("Cursos", "book", "#/"),
     item("Estadísticas", "chart", "#/stats"),
     item("Ajustes", "gear", "#/ajustes"),
-    h("label", { class: "side-item" }, icon("moon", 20), h("span", { class: "grow" }, "Modo noche"),
-      h("input", { type: "checkbox", checked: isDarkTheme() ? true : null, onChange: async () => {
-        app.settings.theme = toggleVisitorTheme();
-        await saveSettings(app.settings);
-        applyAppearance(app.settings);
-      } })),
+    modeItem(),
     h("a", { class: "side-foot", href: "acerca/" }, "Basenda · Acerca de"));
   dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
   dlg.addEventListener("cancel", () => dlg.remove());
@@ -842,6 +851,7 @@ app.refreshInfo = async () => { const s = parse().slug; if (s && !document.body.
     void app.refreshInfo();
   });
   initShortcuts();
+  initArrows();
   if (__SYNC__) import("./sync").then((m) => m.init()).catch(() => { /* sin sincronización */ });
   await route();
   const sw = root.dataset.sw;
@@ -858,3 +868,5 @@ app.refreshInfo = async () => { const s = parse().slug; if (s && !document.body.
     });
   }
 })();
+// iOS ignora user-scalable: se anula el gesto de pellizco.
+document.addEventListener("gesturestart", (e) => e.preventDefault());

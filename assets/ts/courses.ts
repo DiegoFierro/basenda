@@ -10,6 +10,7 @@ import {
   listCourses,
   removeCourse,
   resetCourse,
+  deckTotal,
 } from "./store";
 import { h, icon, norm, plural, toast } from "./ui";
 import { isDue } from "./srs";
@@ -64,7 +65,7 @@ export async function summaryOf(c: CourseMeta): Promise<Summary> {
     total: c.card_count,
     due,
     decksDone,
-    decks: c.deck_count,
+    decks: await deckTotal(c.slug, c.version, c.deck_count),
   };
 }
 
@@ -141,7 +142,6 @@ export async function renderList(host: HTMLElement, current?: string) {
       nodes.push(h("p", { class: "muted" }, "Ningún curso coincide."));
     } else {
       for (const { c, s } of matches) {
-        const outdated = c.latest !== undefined && c.latest > c.version;
         const flagVal = getCourseFlag(c.slug, c.target_lang);
         const moreBtn = h("button", {
           type: "button",
@@ -233,7 +233,6 @@ export async function renderList(host: HTMLElement, current?: string) {
             moreBtn
           )
         );
-        if (outdated) nodes.push(updateRow(c, host, current));
       }
     }
     body.replaceChildren(...nodes);
@@ -249,7 +248,7 @@ export async function renderList(host: HTMLElement, current?: string) {
   host.replaceChildren(head, h("div", { class: "app-brand" }, h("img", { src: "icon.svg", alt: "", width: 28, height: 28 }), "Basenda"), h("div", { class: "list-top" }, menuBtn, search), body);
 }
 
-function updateRow(c: CourseMeta, host: HTMLElement, current?: string) {
+export function updateRow(c: CourseMeta) {
   const msg = h("span", { role: "status" }, "Hay una versión nueva de este curso.");
   const btn = h("button", { class: "btn btn-secondary sm", type: "button", "aria-label": `Actualizar ${courseName(c)}` }, icon("down", 16), "Actualizar");
   btn.addEventListener("click", async () => {
@@ -257,10 +256,10 @@ function updateRow(c: CourseMeta, host: HTMLElement, current?: string) {
     try {
       await downloadCourse(c.slug, (d, t) => { msg.textContent = `Actualizando ${d} de ${t}…`; });
       toast("Curso actualizado; tu progreso se conserva");
-      await renderList(host, current);
+      app.refreshList();
       app.rerender();
-    } catch {
-      msg.textContent = "No se pudo actualizar. Revisa tu conexión.";
+    } catch (e) {
+      msg.textContent = `No se pudo actualizar (${(e as Error).message}).`;
       btn.disabled = false;
     }
   });
@@ -346,7 +345,7 @@ function exploreRow(
       status.textContent = `${summary.learned} de ${summary.total} tarjetas`;
       return card(
         h("a", { class: "btn btn-primary sm store-card-act", href: `#/c/${c.slug}`, "aria-label": `Continuar ${name}` }, "Continuar"),
-        h("div", { class: "store-card-progress" }, progressBar(pct, `Progreso de ${name}`), h("span", null, `${pct} %`)),
+        h("div", { class: "store-card-progress" }, progressBar(pct, `Progreso de ${name}`), h("span", null, `${pct} %`), c.latest !== undefined && c.latest > c.version ? updateRow(c) : null),
         "is-mine");
     }
 

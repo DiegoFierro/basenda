@@ -1,3 +1,6 @@
+import { downloadCourse } from "./store";
+import { listCourses } from "./store";
+import { updateRow } from "./courses";
 import { getSignedInProfile } from "./profiles";
 import { levelTabs } from "./levels";
 import { confirmWithPassword, coverStyle, deleteCourseForAccount, getFicha, sharePreview } from "./idioma";
@@ -73,7 +76,7 @@ export async function courseView(slug: string, profile = false): Promise<View> {
   srs.forEach((s) => { if (isDue(s, nowSum)) dueSum++; });
   let decksDone = 0;
   decks.forEach((d) => { if (d.completed) decksDone++; });
-  const sum = { learned: srs.size, total: meta.card_count, due: dueSum, decksDone, decks: meta.deck_count };
+  const sum = { learned: srs.size, total: meta.card_count, due: dueSum, decksDone, decks: order.length };
   const next = order.find((d) => {
     const st = deckStatus(order, decks, d);
     return app.settings.strictSequence === false ? !decks.get(d)?.completed : st === "available";
@@ -129,6 +132,11 @@ export async function courseView(slug: string, profile = false): Promise<View> {
     activeLevels.map(([lvl]) => loadAllManualLessonsForLevel(slug, lvl, order.length))
   );
   const pathSections: HTMLElement[] = [];
+  const strict = app.settings.strictSequence !== false;
+  const withLesson = new Set(lessonsByLevel.flat().map((u) => u.deck));
+  const lessonDone = (n: number) => Boolean(localStorage.getItem(`basenda:lesson-done:${getSignedInProfile()?.id}:${slug}:${n}`));
+  // Lección pendiente: mazo aprendido, lección sin hacer y nada completado después.
+  const pending = strict ? order.find((n, i) => withLesson.has(n) && decks.get(n)?.completed && !lessonDone(n) && !order.slice(i + 1).some((m) => decks.get(m)?.completed)) : undefined;
   const examRows: HTMLElement[] = [];
   for (let li = 0; li < activeLevels.length; li++) {
     const [lvl, deckNumbers] = activeLevels[li];
@@ -137,7 +145,8 @@ export async function courseView(slug: string, profile = false): Promise<View> {
     const lessonDecks = new Set(levelLessonsList.map((u) => u.deck));
     const nodes = await Promise.all(deckNumbers.map(async (n) => {
       const rawSt = deckStatus(order, decks, n), list = byDeck.get(n)!;
-      const st = app.settings.strictSequence === false && rawSt === "locked" ? "available" : rawSt;
+      const st = !strict && rawSt === "locked" ? "available"
+        : pending !== undefined && order.indexOf(n) > order.indexOf(pending) ? "locked" : rawSt;
       const resumed = st === "available" && !!(await loadSession(slug, "study", n));
       const [cls, label] = STATUS[st];
       const lessonTitle = titles.get(n);
@@ -147,7 +156,7 @@ export async function courseView(slug: string, profile = false): Promise<View> {
         : `Mazo ${n}`;
       const sub = lessonTitle && lessonTitle !== `Mazo ${n}` && lessonTitle !== `Curso ${n}` ? lessonTitle : plural(list.length, "tarjeta", "tarjetas");
       // Cada rectángulo lleva sus propios botones; repasar se activa al completarlo.
-      const step = (href: string, cls: string, face: Node | string, title: string, text: string, learn: string, review: string, done: boolean) =>
+      const step = (st: typeof rawSt, href: string, cls: string, face: Node | string, title: string, text: string, learn: string, review: string, done: boolean) =>
         h("div", { class: "step " + cls },
           h(st === "locked" ? "div" : "a", { class: "step-main", href: st === "locked" ? null : href },
             h("span", { class: "tile" }, face),
@@ -157,12 +166,13 @@ export async function courseView(slug: string, profile = false): Promise<View> {
             h("a", { class: "btn sm " + (done ? "btn-secondary" : "btn-primary"), href: learn }, "Aprender"),
             done ? h("a", { class: "btn btn-primary sm", href: review }, "Repasar")
               : h("button", { type: "button", class: "btn btn-secondary sm", disabled: true, title: "Se activa al completarlo" }, "Repasar")));
-      const deckStep = step(`#/c/${slug}/d/${n}`, "step-deck",
+      const deckStep = step(st, `#/c/${slug}/d/${n}`, "step-deck",
         st === "completed" ? icon("check", 26) : st === "locked" ? icon("lock", 20) : String(n),
         `Mazo ${n}`, sub, `#/c/${slug}/d/${n}/study?deckOnly=1&noReview=1`, `#/c/${slug}/practice/d/${n}`, st === "completed");
       const unit = `#/c/${slug}/d/${n}/unit`;
-      const lessonStep = hasLesson ? step(unit, "step-lesson", icon("book", 20), "Lección", `Mazo ${n}`, unit, unit,
-        Boolean(localStorage.getItem(`basenda:lesson-done:${getSignedInProfile()?.id}:${slug}:${n}`))) : null;
+      const lessonSt = lessonDone(n) ? "completed" : st === "completed" || !strict ? "available" : "locked";
+      const lessonStep = hasLesson ? step(lessonSt, unit, "step-lesson", icon("book", 20), "Lección", `Mazo ${n}`, unit, unit,
+        lessonDone(n)) : null;
       const isCurrent = n === next;
       return h("li", { class: "node " + st + (isCurrent ? " is-current" : ""), id: `deck-node-${n}` }, deckStep, lessonStep);
     }));
@@ -193,7 +203,7 @@ export async function courseView(slug: string, profile = false): Promise<View> {
           class: "btn sm btn-secondary",
           type: "button",
           disabled: true,
-        }, cdRem > 0 ? `En ${cdDays}d` : icon("lock", 14), `Examen ${lvl}`);
+        }, cdRem > 0 ? null : icon("lock", 14), `Examen ${lvl}`);
 
     const certUnlocked = isLevelCertUnlocked(lvl, exams, placementRes);
     const certBtn = certUnlocked
@@ -269,6 +279,14 @@ export async function courseView(slug: string, profile = false): Promise<View> {
       box("Exámenes y certificados", placementCard, ...examRows, extraExams, certName,
         fullCertUnlocked ? link(`#/c/${slug}/cert`, "award", "Certificado del curso") : null),
       box("Datos del curso",
+        h("button", { type: "button", class: "profile-link", onClick: async () => {
+          toast("Descargando el contenido…");
+          try {
+            await downloadCourse(slug, () => {});
+            toast("Contenido actualizado; tu progreso se conserva");
+            app.refreshList(); app.rerender();
+          } catch (e) { toast(`No se pudo actualizar (${(e as Error).message})`); }
+        } }, icon("down", 18), "Volver a descargar el contenido"),
         danger("Eliminar datos (reiniciar progreso)", async () => {
           if (!(await confirmWithPassword("Se borrarán mazos completados, repasos, exámenes y notas de este curso.", "Reiniciar"))) return;
           await resetCourse(slug); toast("Progreso reiniciado"); app.refreshList(); app.rerender();
@@ -279,14 +297,17 @@ export async function courseView(slug: string, profile = false): Promise<View> {
     return { title: "Perfil del curso", el, back: `/c/${slug}` };
   }
 
+  const listed = (await listCourses()).items.find((c) => c.slug === slug);
   const head = h("a", { class: "chat-head", href: `#/c/${slug}/info`, "aria-label": `Perfil del curso ${name}` }, avatar(),
     h("span", { class: "meta" }, h("b", null, name), h("span", null, `${sum.decksDone} de ${sum.decks} mazos completados`)));
   const action = (href: string, cls: string, label: string) => h("a", { class: "btn " + cls, href }, label);
   const el = h("div", { class: "course-chat" },
+    listed?.latest !== undefined && listed.latest > listed.version ? updateRow(listed) : null,
     levelTabs(pathSections),
     ...pathSections,
     h("div", { class: "chat-actions" },
-      next !== undefined ? action(`#/c/${slug}/d/${next}/study`, "btn-primary lg", sum.learned > 0 ? "Aprender con repaso" : "Aprender")
+      pending !== undefined ? action(`#/c/${slug}/d/${pending}/unit`, "btn-primary lg", "Aprender")
+        : next !== undefined ? action(`#/c/${slug}/d/${next}/study`, "btn-primary lg", sum.learned > 0 ? "Aprender con repaso" : "Aprender")
         : action(`#/c/${slug}/review?noNew=1`, "btn-primary lg", "Repasar"),
       fullCertUnlocked ? action(`#/c/${slug}/cert`, "btn-secondary", "Certificado") : null));
   return { title: name, head, el, back: "/" };

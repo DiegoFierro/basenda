@@ -1,3 +1,4 @@
+import { palettePicker } from "./palette";
 import { isUserSignedIn } from "./gdrive";
 import { app, applyAppearance, type View } from "./app";
 import { exportBackup, importBackup, resetAll, saveSettings } from "./store";
@@ -344,6 +345,7 @@ export async function settingsView(): Promise<View> {
     profiles: h("div", { class: "stack" }, profilesPanel),
     appearance: h("section", { class: "card stack", style: "gap:var(--sp-3)" },
       h("h3", { class: "h2", style: "margin:0" }, "Apariencia y lectura"),
+      palettePicker(),
       select("set-theme", "Tema de apariencia", s.theme, [
         ["system", "Según el sistema"],
         ["light", "Claro"],

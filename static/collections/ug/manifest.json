@@ -5,9 +5,9 @@
  "has_ipa": false,
  "deck_size": 20,
  "attribution": "Hoja «Learning Langs»",
- "version": 6,
+ "version": 7,
  "slug": "ug",
- "card_count": 32,
+ "card_count": 33,
  "deck_count": 23,
  "chunks": [
   "chunk-0.json"

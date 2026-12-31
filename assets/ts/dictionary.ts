@@ -1,4 +1,5 @@
-import { dictRow, fold, matches, POS, ready } from "./dictsearch";
+import { langLabel, pickLanguage } from "./langpicker";
+import { dictRow, fold, matches, POS, posOf, ready, safeLocale } from "./dictsearch";
 import { isUserSignedIn } from "./gdrive";
 import { rememberRecent, recentRank } from "./recent";
 import { app, langName, type View } from "./app";
@@ -22,16 +23,14 @@ export async function dictionaryView(slug?: string): Promise<View> {
   let availableCourses: CourseMeta[] = [];
   let selectedSlug = slug ?? "";
 
-  if (!slug) {
-    try {
-      const res = await listCourses();
-      availableCourses = (res.items ?? []).filter((c) => !c.under_construction && (!isOffline || c.downloaded));
-      const rank = recentRank("basenda:dicts");
-      availableCourses.sort((a, b) => rank(a.slug) - rank(b.slug));
-      selectedSlug = availableCourses[0]?.slug ?? "";
-    } catch {
-      availableCourses = [];
-    }
+  try {
+    const res = await listCourses();
+    availableCourses = (res.items ?? []).filter((c) => !c.under_construction && (!isOffline || c.downloaded));
+    const rank = recentRank("basenda:dicts");
+    availableCourses.sort((a, b) => rank(a.slug) - rank(b.slug));
+    if (!slug) selectedSlug = availableCourses[0]?.slug ?? "";
+  } catch {
+    availableCourses = [];
   }
 
   const searchKeys = new WeakMap<DictionaryEntry, string>();
@@ -56,7 +55,7 @@ export async function dictionaryView(slug?: string): Promise<View> {
     try {
       const res = await getDictionaryCardsForCourse(targetSlug);
       courseTitle = res.title;
-      entries = [...res.entries].sort((a, b) => (a.card.tgt?.[0] ?? "").localeCompare(b.card.tgt?.[0] ?? "", a.targetLang || undefined));
+      entries = [...res.entries].sort((a, b) => (a.card.tgt?.[0] ?? "").localeCompare(b.card.tgt?.[0] ?? "", safeLocale(a.targetLang)));
       for (const e of entries) getSearchKey(e);
       offlineBlocked = res.offlineBlocked;
     } catch {
@@ -117,10 +116,11 @@ export async function dictionaryView(slug?: string): Promise<View> {
   let mode = "has";
   let side = "all";
   let pos = "";
+  let all = false;
   const fill = () => {
     const nq = fold(q);
-    if (!nq) { counter.textContent = ""; list.replaceChildren(); return; }
-    const found = entries.filter((e) => matches(e.card, nq, mode, side, pos));
+    if (!nq && !all) { counter.textContent = ""; list.replaceChildren(); return; }
+    const found = entries.filter((e) => (nq ? matches(e.card, nq, mode, side, pos) : !pos || posOf(e.card).includes(pos)));
     counter.textContent = found.length === 1 ? "1 resultado" : `${found.length} resultados`;
     list.replaceChildren(...found.slice(0, shown).map((e) => dictRow(e.card, selectedSlug ?? "", e.targetLang, e.targetLang === "en")));
     if (found.length > shown) list.append(h("button", { class: "btn btn-secondary", type: "button", onClick: () => { shown += PAGE; fill(); } }, "Mostrar más"));
@@ -131,7 +131,8 @@ export async function dictionaryView(slug?: string): Promise<View> {
   const filters = h("div", { class: "dict-filters" },
     pick("Tipo de búsqueda", [["has", "Contiene"], ["exact", "Palabra exacta"], ["start", "Empieza por"], ["end", "Termina en"]], (v) => { mode = v; }),
     pick("Buscar en", [["all", "Ambos idiomas"], ["tgt", "Solo el idioma"], ["es", "Solo español"]], (v) => { side = v; }),
-    pick("Categoría", [["", "Toda categoría"], ...POS.map((p) => [p, p])], (v) => { pos = v; }));
+    pick("Categoría", [["", "Toda categoría"], ...POS.map((p) => [p, p])], (v) => { pos = v; }),
+    h("label", { class: "dict-all" }, h("input", { type: "checkbox", onChange: (e: Event) => { all = (e.target as HTMLInputElement).checked; shown = PAGE; fill(); } }), "Mostrar todo"));
   await ready;
 
   const search = h("input", {
@@ -148,21 +149,25 @@ export async function dictionaryView(slug?: string): Promise<View> {
     fill();
   });
 
-  const langSel = !slug && availableCourses.length > 0
-    ? h("select", {
-        class: "input",
-        "aria-label": "Idioma del diccionario",
-        onChange: async (e: Event) => {
-          selectedSlug = (e.target as HTMLSelectElement).value;
-          shown = PAGE;
-          list.replaceChildren(skeletons(3));
-          await loadCourseEntries(selectedSlug);
-          if (entries[0]?.targetLang) void checkVoice(entries[0].targetLang);
-          fill();
-        },
-      },
-      ...availableCourses.map((c) => h("option", { value: c.slug, selected: c.slug === selectedSlug ? true : undefined }, `${courseName(c)} (${c.target_lang})`)))
-    : null;
+  const home = availableCourses.find((c) => c.slug === slug);
+  const picker = h("div", { class: "dict-lang" });
+  const choose = async (next: string) => {
+    selectedSlug = next;
+    shown = PAGE;
+    paintPicker();
+    list.replaceChildren(skeletons(3));
+    await loadCourseEntries(next);
+    if (entries[0]?.targetLang) void checkVoice(entries[0].targetLang);
+    fill();
+  };
+  const paintPicker = () => {
+    const current = availableCourses.find((c) => c.slug === selectedSlug);
+    picker.replaceChildren(
+      current ? h("button", { type: "button", class: "dict-lang-btn", "aria-haspopup": "dialog", onClick: () => pickLanguage(availableCourses, selectedSlug, (n) => void choose(n)) },
+        h("span", null, langLabel(current)), h("span", { class: "muted" }, "Cambiar ▾")) : "",
+      home && selectedSlug !== home.slug ? h("button", { type: "button", class: "btn btn-ghost sm", onClick: () => void choose(home.slug) }, `← Volver a ${courseName(home)}`) : "");
+  };
+  paintPicker();
 
   fill();
 
@@ -171,7 +176,7 @@ export async function dictionaryView(slug?: string): Promise<View> {
   window.addEventListener("offline", onNetChange);
 
   return {
-    title: slug ? `Diccionario · ${(availableCourses.find((c) => c.slug === slug) ? courseName(availableCourses.find((c) => c.slug === slug)!) : courseTitle)}` : "Diccionario",
+    title: "Diccionario",
     back: slug ? `/c/${slug}` : "/",
     info: null,
     cleanup: () => {
@@ -180,9 +185,9 @@ export async function dictionaryView(slug?: string): Promise<View> {
     },
     el: h("div", { class: "stack" },
       isOffline ? h("p", { class: "muted" }, "Sin conexión: solo están los idiomas descargados.") : null,
-      h("div", { class: "cards-toolbar" },
-        h("div", { class: "grow" }, search),
-        ...(langSel ? [langSel] : [])),
+      picker,
+      search,
+      
       filters,
       counter,
       list),

@@ -140,20 +140,7 @@ export function initShortcuts() {
     const items = visibleNavItems();
     if (!items.length) return;
 
-    if (k === "ArrowDown" || k === "ArrowUp" || k === "ArrowLeft" || k === "ArrowRight") {
-      const inTabs = (document.activeElement as HTMLElement | null)?.closest(".course-tabs");
-      if ((k === "ArrowLeft" || k === "ArrowRight") && !inTabs && !(activeNavIdx >= 0 && items[activeNavIdx]?.closest(".course-tabs"))) return;
-      e.preventDefault();
-      const dir = (k === "ArrowDown" || k === "ArrowRight") ? 1 : -1;
-      const current = activeNavIdx >= 0 && activeNavIdx < items.length ? activeNavIdx : (hoveredNav ? items.indexOf(hoveredNav) : -1);
-      const nextIdx = current === -1 ? (dir === 1 ? 0 : items.length - 1) : (current + dir + items.length) % items.length;
-      setSelectedNav(items, nextIdx);
-      items[nextIdx]?.scrollIntoView({ block: "nearest" });
-      items[nextIdx]?.focus({ preventScroll: true });
-      return;
-    }
-
-    if (k === "Enter") {
+    if (k === "Enter" && document.activeElement === document.body) {
       const target = (activeNavIdx >= 0 && items[activeNavIdx]) ? items[activeNavIdx] : hoveredNav;
       if (target && document.body.contains(target)) {
         e.preventDefault();

@@ -1,5 +1,5 @@
 /* Service worker de Basenda: shell y colecciones disponibles sin conexión. */
-const CACHE = "basenda-v4";
+const CACHE = "basenda-v5";
 const SHELL_ASSETS = [
   "./",
   "./manifest.webmanifest",
@@ -26,6 +26,22 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("message", (e) => {
   const urls = e.data && e.data.cache;
   if (Array.isArray(urls)) e.waitUntil(caches.open(CACHE).then((c) => Promise.all(urls.map((u) => c.add(u).catch(() => null)))));
+});
+
+// Cursos y diccionarios: primero la red, para que actualizar traiga datos nuevos; la copia queda para ir sin conexión.
+self.addEventListener("fetch", (e) => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== "GET" || u.origin !== location.origin || !u.pathname.includes("/collections/")) return;
+  if (u.searchParams.has("u")) { e.stopImmediatePropagation(); return; } // descarga explícita: directa a la red
+  e.stopImmediatePropagation();
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const saved = await cache.match(e.request);
+    const net = fetch(e.request, { cache: "no-cache" }).then((res) => { if (res.ok) cache.put(e.request, res.clone()); return res; });
+    if (!saved) return net;
+    const slow = new Promise((ok) => setTimeout(ok, 6000, saved));
+    return Promise.race([net.catch(() => saved), slow]);
+  })());
 });
 
 self.addEventListener("fetch", (e) => {

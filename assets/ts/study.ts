@@ -149,7 +149,6 @@ export async function sessionView(slug: string, kind: Kind): Promise<View> {
     return h("div", { class: "s-top" },
       iconBtn("x", "Salir (Esc). Tu progreso se guarda", exit),
       h("div", { class: "progress", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": pct, "aria-label": "Avance de la sesión" }, h("i", { style: `width:${pct}%` })),
-      snap && shown ? iconBtn("undo", "Deshacer la última respuesta (U)", () => void undo()) : null,
       iconBtn("keyboard", "Atajos de teclado (?)", () => window.dispatchEvent(new CustomEvent("basenda:shortcuts"))));
   };
 
@@ -393,7 +392,7 @@ export async function sessionView(slug: string, kind: Kind): Promise<View> {
     };
 
     if (skill === "quiz") {
-      card.append(h("div", { class: "q-sub" }, `¿Cómo se dice en ${langName(tl)}?`), h("p", { class: "q-word" }, c.src.slice(0, 2).join(", ")), ...(c.cat ? [h("span", { class: "chip-s" }, c.cat)] : []), ...(meta!.has_ipa && c.def ? [h("div", { class: "q-sub", lang: "en" }, c.def)] : []), ...[renderCognateSupport(c, cog, false)].filter((n): n is HTMLElement => !!n));
+      card.append(h("div", { class: "q-sub" }, `¿Cómo se dice en ${langName(tl)}?`), h("p", { class: "q-word" }, c.src.slice(0, 2).join(", ")), ...(c.cat && c.cat !== "!" ? [h("span", { class: "chip-s" }, c.cat)] : []), ...(meta!.has_ipa && c.def ? [h("div", { class: "q-sub", lang: "en" }, c.def)] : []), ...[renderCognateSupport(c, cog, false)].filter((n): n is HTMLElement => !!n));
       mkOpts((x) => x.tgt[0], true);
       actions.append(h("button", { class: "btn btn-ghost sm", type: "button", onClick: () => finishOpt(-1) }, "No lo sé"));
     } else if (skill === "listen") {
@@ -407,7 +406,7 @@ export async function sessionView(slug: string, kind: Kind): Promise<View> {
       mkOpts((x) => x.src[0], false);
       actions.append(h("button", { class: "btn btn-ghost sm", type: "button", onClick: () => finishOpt(-1) }, "No lo sé"));
     } else {
-      card.append(h("div", { class: "q-sub" }, `Escríbelo en ${langName(tl)}`), h("p", { class: "q-word" }, c.src.slice(0, 2).join(", ")), ...(c.cat ? [h("span", { class: "chip-s" }, c.cat)] : []), ...(meta!.has_ipa && c.def ? [h("div", { class: "q-sub", lang: "en" }, c.def)] : []), ...[renderCognateSupport(c, cog, false)].filter((n): n is HTMLElement => !!n));
+      card.append(h("div", { class: "q-sub" }, `Escríbelo en ${langName(tl)}`), h("p", { class: "q-word" }, c.src.slice(0, 2).join(", ")), ...(c.cat && c.cat !== "!" ? [h("span", { class: "chip-s" }, c.cat)] : []), ...(meta!.has_ipa && c.def ? [h("div", { class: "q-sub", lang: "en" }, c.def)] : []), ...[renderCognateSupport(c, cog, false)].filter((n): n is HTMLElement => !!n));
       const hintEl = h("div", { class: "q-ipa", "aria-live": "polite" });
       const proxEl = h("div", { class: "proximity-alert", "aria-live": "polite", style: "display:none;color:var(--c-accent);font-size:var(--fs-sm);margin:var(--sp-1) 0;font-weight:600" });
       const input = h("input", { class: "input", id: "typed", type: "text", lang: tl, autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": `Respuesta en ${langName(tl)}`, style: "text-align:center;font-size:var(--fs-lg);max-width:420px;width:100%" }) as HTMLInputElement;
@@ -458,18 +457,19 @@ export async function sessionView(slug: string, kind: Kind): Promise<View> {
         h("div", { class: "ans", lang: tl }, c.tgt[0], meta!.has_ipa && c.ipa ? h("span", { class: "q-ipa" }, `  /${c.ipa}/`) : null),
         c.tgt.length > 1 ? h("div", { class: "muted" }, `También vale: ${c.tgt.slice(1).join(", ")}`) : null, h("div", { class: "muted" }, c.src.join(", ")),
         renderCognateSupport(c, cog, true),
-        noteOf(c) ? h("div", { class: "muted" }, `📝 ${noteOf(c)}`) : null));
+        noteOf(c) ? h("div", { class: "muted" }, `📝 ${noteOf(c)}`) : null,
+        h("div", { class: "fb-tools" },
+          !voice || sh.item.skill === "listen" ? null : iconBtn("volume", "Escuchar (R)", () => say(c)),
+          !voice || sh.item.skill === "listen" ? null : iconBtn("slow", "Escuchar lento (Shift+R)", () => saySlow(c)),
+          iconBtn("note", "Añadir nota (N)", () => void openNote(slug, c, (t) => { notes.set(c.pos, t); renderFeedback(sh); })),
+          kind.mode === "review" ? h("button", { class: "btn btn-ghost sm", type: "button", onClick: () => void suspend(c) }, "Suspender tarjeta ", h("kbd", null, "S")) : null)));
     const opts = root.querySelectorAll<HTMLButtonElement>(".opt");
     if (opts.length) opts.forEach((b, i) => { b.disabled = true; if (sh.item.skill && i === (sh.chosen ?? -1)) b.classList.add(ok ? "right" : "wrong"); });
     if (opts.length && !ok) { const right = [...opts].findIndex((b) => b.textContent!.slice(1) === (sh.item.skill === "listen" ? c.src[0] : c.tgt[0])); if (right >= 0) opts[right].classList.add("right"); }
     const input = document.getElementById("typed") as HTMLInputElement | null; if (input) { input.readOnly = true; input.classList.add(ok ? "ok" : "bad"); }
     root.querySelector(".s-actions")?.remove();
     const acts = h("div", { class: "s-actions" },
-      h("button", { class: "btn btn-primary lg", type: "button", id: "next", onClick: next }, isDone(s) ? "Terminar " : "Continuar ", h("kbd", null, "Enter")),
-      sh.item.skill === "listen" ? null : iconBtn("volume", "Escuchar (R)", () => say(c)),
-      sh.item.skill === "listen" ? null : iconBtn("slow", "Escuchar lento (Shift+R)", () => saySlow(c)),
-      iconBtn("note", "Añadir nota (N)", () => void openNote(slug, c, (t) => { notes.set(c.pos, t); renderFeedback(sh); })),
-      kind.mode === "review" ? h("button", { class: "btn btn-ghost sm", type: "button", onClick: () => void suspend(c) }, "Suspender tarjeta ", h("kbd", null, "S")) : null);
+      h("button", { class: "btn btn-primary lg", type: "button", id: "next", onClick: next }, isDone(s) ? "Terminar " : "Continuar ", h("kbd", null, "Enter")));
     const kept = [...root.children].filter((x) => !x.matches(".s-top, .s-actions"));
     root.replaceChildren(top(), ...kept, fb, acts);
     (document.getElementById("next") as HTMLElement | null)?.focus();
@@ -500,14 +500,6 @@ export async function sessionView(slug: string, kind: Kind): Promise<View> {
     render();
   }
 
-  async function undo() {
-    if (!snap || !shown) return;
-    const sn = snap; snap = null; shown = null;
-    s = sn.session;
-    if (sn.srs) { await putSrs(sn.srs); srs.set(sn.srs.id, sn.srs); }
-    if (sn.activity) await putActivity(sn.activity); else await (await db()).del("activity", `${slug}:${dayKey()}`);
-    await persist(); render(); toast("Respuesta deshecha");
-  }
 
   async function suspend(c: Card) {
     const cur = srs.get(c.id); if (!cur) return;
@@ -608,7 +600,6 @@ export async function sessionView(slug: string, kind: Kind): Promise<View> {
       return;
     }
     if ((k === "n" || (alt && k === "n")) && (st.type === "ask" || shown)) { e.preventDefault(); const id = shown?.item.id ?? (st.type === "ask" ? st.item.id : ""); const c = byId.get(id); if (c) void openNote(slug, c, (tx) => { notes.set(c.pos, tx); }); return; }
-    if ((k === "u" || (alt && k === "z")) && snap && shown) { e.preventDefault(); void undo(); return; }
     if ((k === "s" || (alt && k === "s")) && kind.mode === "review" && shown) { e.preventDefault(); void suspend(byId.get(shown.item.id)!); }
   };
   document.addEventListener("keydown", onKey);

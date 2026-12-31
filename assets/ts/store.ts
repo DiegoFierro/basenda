@@ -11,6 +11,8 @@ import { DEFAULT_SETTINGS, LEVEL_EXAM_COOLDOWN_MS, type Activity, type Card, typ
 import type { Session } from "./session";
 
 const url = (p: string) => new URL(p, document.baseURI).href;
+/** Dirección única por petición: ninguna caché (antigua o nueva) puede responder con una copia vieja. */
+const fresh = (p: string) => fetch(url(p) + "?u=" + Date.now(), { cache: "no-store" });
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
 
 /* ---------- cursos ---------- */
@@ -35,7 +37,7 @@ export async function listCourses(): Promise<{ items: CourseMeta[]; offline: boo
     let loaded = false;
     for (const candidate of candidates) {
       try {
-        const r = await fetch(candidate);
+        const r = await fetch(candidate + "?u=" + Date.now(), { cache: "no-store" });
         if (!r.ok) continue;
         remote = await r.json();
         await d.put("kv", { key: "index", value: remote });
@@ -114,7 +116,7 @@ const mapRawCard = (slug: string, x: any): Card => ({
 
 export async function downloadCourse(slug: string, onProgress: (done: number, total: number) => void): Promise<void> {
   const d = await db();
-  const mr = await fetch(url(`collections/${slug}/manifest.json`));
+  const mr = await fresh(`collections/${slug}/manifest.json`);
   if (!mr.ok) throw new Error("manifest " + mr.status);
   const meta: CourseMeta = await mr.json();
   const chunks = meta.chunks ?? [];
@@ -122,7 +124,7 @@ export async function downloadCourse(slug: string, onProgress: (done: number, to
   let n = 0;
   const parts = await Promise.all(
     chunks.map(async (c) => {
-      const r = await fetch(url(`collections/${slug}/${c}`));
+      const r = await fresh(`collections/${slug}/${c}`);
       if (!r.ok) throw new Error(c + " " + r.status);
       const arr = await r.json();
       onProgress(++n, chunks.length);
@@ -137,6 +139,13 @@ export async function downloadCourse(slug: string, onProgress: (done: number, to
   if (pid) enrollProfileCourse(pid, slug);
   cardCache.delete(slug);
   listCache = null;
+  try {
+    const prefix = `basenda:deck-total:${slug}:`;
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(prefix)) localStorage.removeItem(k);
+    }
+  } catch {}
 }
 
 export async function getActiveProfileEnrolledSlugs(): Promise<Set<string>> {
@@ -461,4 +470,16 @@ export async function getUnifiedCards(slug: string): Promise<Card[]> {
     if (spec) specs.set(num, spec);
   }
   return composeCourses(slug, baseCards, specs);
+}
+
+/** Mazos que se muestran en el recorrido: las lecciones pueden añadir alguno al total del catálogo. */
+export async function deckTotal(slug: string, version: unknown, fallback: number): Promise<number> {
+  const key = `basenda:deck-total:${slug}:${String(version)}`;
+  const saved = Number(localStorage.getItem(key));
+  if (saved) return saved;
+  const cards = await getUnifiedCards(slug).catch(() => []);
+  const total = new Set(cards.map((c) => c.deck)).size;
+  if (!total) return fallback;
+  localStorage.setItem(key, String(total));
+  return total;
 }
