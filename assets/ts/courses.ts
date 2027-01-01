@@ -1,4 +1,4 @@
-import { getFicha } from "./idioma";
+import { deleteCourseForAccount, getFicha } from "./idioma";
 import { recentRank } from "./recent";
 import { app, cap, go, langName, type View } from "./app";
 import {
@@ -8,7 +8,6 @@ import {
   getDecks,
   getSrs,
   listCourses,
-  removeCourse,
   resetCourse,
   deckTotal,
 } from "./store";
@@ -158,7 +157,7 @@ export async function renderList(host: HTMLElement, current?: string) {
                 type: "button",
                 class: "course-menu-item",
                 role: "menuitem",
-                onClick: () => { menu.remove(); go(`#/estadisticas`); },
+                onClick: () => { menu.remove(); go(`/c/${c.slug}/stats`); },
               }, icon("chart", 15), h("span", null, "Ver estadísticas")),
               h("button", {
                 type: "button",
@@ -175,7 +174,7 @@ export async function renderList(host: HTMLElement, current?: string) {
                   toast(next.trim() ? `Bandera actualizada para ${courseName(c)}` : `Bandera restaurada para ${courseName(c)}`);
                   void renderList(host, current);
                 },
-              }, icon("settings", 15), h("span", null, "Cambiar bandera")),
+              }, icon("gear", 15), h("span", null, "Cambiar bandera")),
               h("div", { class: "course-menu-sep" }),
               h("button", {
                 type: "button",
@@ -190,17 +189,15 @@ export async function renderList(host: HTMLElement, current?: string) {
                   await renderList(host, current);
                   app.rerender();
                 },
-              }, icon("refresh", 15), h("span", null, "Resetear progreso")),
+              }, icon("repeat", 15), h("span", null, "Resetear progreso")),
               h("button", {
                 type: "button",
                 class: "course-menu-item is-danger",
                 role: "menuitem",
                 onClick: async () => {
                   menu.remove();
-                  const ok = await confirmDialog(`¿Eliminar ${courseName(c)} de tu dispositivo?`, { ok: "Eliminar", danger: true });
-                  if (!ok) return;
-                  await removeCourse(c.slug);
-                  toast(`Curso ${courseName(c)} eliminado`);
+                  if (!(await deleteCourseForAccount(c.slug))) return;
+                  toast(`Curso ${courseName(c)} quitado`);
                   await renderList(host, current);
                   app.rerender();
                 },
@@ -508,6 +505,7 @@ export async function homeView(): Promise<View> {
             h("span", { class: "chip-s acc", style: "align-self:flex-start" }, "Plataforma abierta de aprendizaje de idiomas"),
             h("h2", { class: "lang-title", style: "margin:0;font-size:clamp(1.9rem, 3.6vw, 2.8rem)" }, "Bienvenido a Basenda"),
             h("p", { class: "kicker", style: "margin:0;line-height:1.65;max-width:64ch;font-size:clamp(1rem, 1.3vw, 1.12rem)" },
+              "Vocabulario en contexto, mazos de 20 tarjetas y repaso espaciado. Todo funciona directo en tu dispositivo, incluso sin conexión."
             ),
             h("div", { class: "row landing-hero-actions", style: "gap:var(--sp-3);flex-wrap:wrap;margin-top:var(--sp-1)" },
               h("button", {
@@ -609,7 +607,7 @@ export async function homeView(): Promise<View> {
             "Explora nuestro diccionario abierto junto a los cursos de idiomas."
           )
         ),
-        h("div", { class: "landing-grid-3 landing-products-grid" },
+        h("div", { class: "landing-grid-2 landing-products-grid" },
           h("div", { class: "landing-pillar landing-product-card" },
             h("span", { class: "chip-s acc" }, "Producto · Léxico"),
             h("strong", { style: "font-size:var(--fs-lg)" }, "Diccionario de Basenda"),
@@ -621,23 +619,20 @@ export async function homeView(): Promise<View> {
             )
           ),
           h("div", { class: "landing-pillar landing-product-card" },
-            h("span", { class: "chip-s acc" }, "Producto · Audio"),
+            h("span", { class: "chip-s ok" }, "Producto · Cursos"),
+            h("strong", { style: "font-size:var(--fs-lg)" }, "Rutas MCER (A1–B2)"),
             h("span", { class: "muted", style: "font-size:var(--fs-sm);line-height:1.6" },
-              "Episodios y conversaciones en audio para entrenar el oído, conocer contextos y acompañar tu estudio diario."
+              "Avanza paso a paso con lectura, quiz, audición, escritura y exámenes de nivel con certificado."
             ),
             h("div", { style: "margin-top:auto;padding-top:var(--sp-3)" },
-            )
-          ),
-          h("div", { class: "landing-pillar landing-product-card" },
-            h("span", { class: "chip-s ok" }, "Producto · Consulta"),
-            h("span", { class: "muted", style: "font-size:var(--fs-sm);line-height:1.6" },
-              "Guías gramaticales, notas de lectura y referencias de consulta rápida para profundizar en cada lengua."
-            ),
-            h("div", { style: "margin-top:auto;padding-top:var(--sp-3)" },
+              h("button", {
+                type: "button",
+                class: "btn btn-secondary sm",
+                onClick: (e: Event) => { e.preventDefault(); e.stopPropagation(); triggerTopLogin(); },
+              }, "Empezar a estudiar")
             )
           )
-        ),
-        null
+        )
       )
     );
 

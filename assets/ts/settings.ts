@@ -1,5 +1,4 @@
 import { palettePicker } from "./palette";
-import { isUserSignedIn } from "./gdrive";
 import { app, applyAppearance, type View } from "./app";
 import { exportBackup, importBackup, resetAll, saveSettings } from "./store";
 import { download, h, icon, sanitizeSlug, toast } from "./ui";
@@ -325,8 +324,6 @@ export async function settingsView(): Promise<View> {
 
     profilesPanel.replaceChildren(
       h("h3", { class: "h2", style: "margin:0" }, "Cuenta activa y respaldo independiente"),
-      h("p", { class: "muted", style: "margin:0;font-size:var(--fs-sm)" },
-      ),
       h("div", { class: "setrow" },
         h("label", { for: "prof-active-name", style: "font-weight:600" }, `Cuenta activa: ${active.name}`),
         h("div", { class: "row", style: "gap:var(--sp-2);flex-wrap:wrap" },
@@ -437,21 +434,21 @@ export async function settingsView(): Promise<View> {
     ["support", "Soporte", "bulb"],
   ];
 
-  panels.support = createSupportComposer({
-    supportEmail: "soporte@basenda.app",
-    appName: "Basenda",
-  });
-  const supportWrap = h("div", { class: "stack" },
-    panels.support,
-    h("section", { class: "card stack", "aria-label": "Información y ayuda" },
-      h("h3", { class: "h3", style: "margin:0" }, "Ayuda e información"),
-      h("div", { class: "row" },
-        h("a", { class: "btn btn-secondary", href: "ayuda/" }, "Guía de ayuda"),
-        h("a", { class: "btn btn-secondary", href: "acerca/" }, "Acerca de")
+  if (activeTab === "support") {
+    panels.support = h("div", { class: "stack" },
+      createSupportComposer({
+        supportEmail: "soporte@basenda.app",
+        appName: "Basenda",
+      }),
+      h("section", { class: "card stack", "aria-label": "Información y ayuda" },
+        h("h3", { class: "h3", style: "margin:0" }, "Ayuda e información"),
+        h("div", { class: "row" },
+          h("a", { class: "btn btn-secondary", href: "ayuda/" }, "Guía de ayuda"),
+          h("a", { class: "btn btn-secondary", href: "acerca/" }, "Acerca de")
+        )
       )
-    )
-  );
-  panels.support = supportWrap;
+    );
+  }
   const menu = h("nav", { class: "settings-menu", "aria-label": "Secciones de ajustes" },
     ...tabMeta.map(([key, label, ic]) =>
       h("a", { href: `#/ajustes?tab=${key}`, "aria-current": key === activeTab ? "page" : null }, icon(ic as "book", 20), label)));

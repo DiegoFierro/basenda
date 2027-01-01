@@ -1,13 +1,13 @@
 import { langLabel, pickLanguage } from "./langpicker";
-import { dictRow, fold, matches, POS, posOf, ready, safeLocale } from "./dictsearch";
+import { dictRow, ensureReady, fold, matches, POS, posOf, safeLocale } from "./dictsearch";
 import { isUserSignedIn } from "./gdrive";
 import { rememberRecent, recentRank } from "./recent";
-import { app, langName, type View } from "./app";
+import { app, type View } from "./app";
 import { courseName } from "./courses";
 import { getDictionaryCardsForCourse, listCourses, type DictionaryEntry } from "./store";
-import { hasVoice, speak } from "./tts";
+import { hasVoice } from "./tts";
 import type { CourseMeta } from "./types";
-import { empty, h, icon, iconBtn, norm, plural, skeletons, toast } from "./ui";
+import { h, norm, skeletons } from "./ui";
 
 const PAGE = 60;
 
@@ -18,8 +18,6 @@ export async function dictionaryView(slug?: string): Promise<View> {
   }
   const isOffline = typeof navigator !== "undefined" && !navigator.onLine;
   let entries: DictionaryEntry[] = [];
-  let courseTitle = "Diccionario";
-  let offlineBlocked = false;
   let availableCourses: CourseMeta[] = [];
   let selectedSlug = slug ?? "";
 
@@ -33,31 +31,15 @@ export async function dictionaryView(slug?: string): Promise<View> {
     availableCourses = [];
   }
 
-  const searchKeys = new WeakMap<DictionaryEntry, string>();
-  const getSearchKey = (e: DictionaryEntry) => {
-    let k = searchKeys.get(e);
-    if (k === undefined) {
-      const tgtArr = Array.isArray(e.card.tgt) ? e.card.tgt : [];
-      const srcArr = Array.isArray(e.card.src) ? e.card.src : [];
-      k = norm([...tgtArr, ...srcArr, e.card.en ?? "", e.card.ipa ?? "", e.card.cat ?? "", e.courseName].join(" "));
-      searchKeys.set(e, k);
-    }
-    return k;
-  };
-
   const loadCourseEntries = async (targetSlug: string) => {
     if (!targetSlug) {
       entries = [];
-      offlineBlocked = false;
       return;
     }
     rememberRecent(targetSlug, "basenda:dicts");
     try {
       const res = await getDictionaryCardsForCourse(targetSlug);
-      courseTitle = res.title;
       entries = [...res.entries].sort((a, b) => (a.card.tgt?.[0] ?? "").localeCompare(b.card.tgt?.[0] ?? "", safeLocale(a.targetLang)));
-      for (const e of entries) getSearchKey(e);
-      offlineBlocked = res.offlineBlocked;
     } catch {
       entries = [];
     }
@@ -87,32 +69,6 @@ export async function dictionaryView(slug?: string): Promise<View> {
   const list = h("div", { role: "list" });
   const counter = h("p", { class: "muted", role: "status", style: "margin:0" });
 
-  const renderRow = (entry: DictionaryEntry) => {
-    const { card, targetLang, hasIpa, courseName: cName } = entry;
-    const tgtArr = Array.isArray(card.tgt) ? card.tgt : [];
-    const srcArr = Array.isArray(card.src) ? card.src : [];
-    const word = tgtArr[0] ?? "";
-    const altForms = tgtArr.slice(1);
-    return h("div", { class: "crow", role: "listitem" },
-      h("div", { class: "grow" },
-        h("div", { class: "t", lang: targetLang || undefined },
-          word,
-          hasIpa && card.ipa ? h("span", { class: "q-ipa", style: "margin-left:var(--sp-2);font-size:var(--fs-xs)" }, `/${card.ipa}/`) : null,
-          altForms.length ? h("span", { class: "muted", style: "margin-left:var(--sp-2);font-size:var(--fs-xs)" }, `(${altForms.join(", ")})`) : null),
-        h("div", { class: "muted" }, srcArr.join(", ")),
-        h("div", { class: "muted", style: "font-size:var(--fs-xs)" }, `${cName} · ${langName(targetLang)}`)),
-      h("div", { class: "crow-meta" },
-        card.cat && card.cat !== "!" ? h("span", { class: "chip-s" }, card.cat) : null,
-        word
-          ? iconBtn("volume", `Escuchar ${word}`, () => {
-              void checkVoice(targetLang).then((ok) => {
-                if (ok) void speak(word, targetLang, app.settings.ttsRate);
-                else toast(`Sin voz disponible para ${langName(targetLang)}`);
-              });
-            })
-          : null));
-  };
-
   let mode = "has";
   let side = "all";
   let pos = "";
@@ -133,7 +89,7 @@ export async function dictionaryView(slug?: string): Promise<View> {
     pick("Buscar en", [["all", "Ambos idiomas"], ["tgt", "Solo el idioma"], ["es", "Solo español"]], (v) => { side = v; }),
     pick("Categoría", [["", "Toda categoría"], ...POS.map((p) => [p, p])], (v) => { pos = v; }),
     h("label", { class: "dict-all" }, h("input", { type: "checkbox", onChange: (e: Event) => { all = (e.target as HTMLInputElement).checked; shown = PAGE; fill(); } }), "Mostrar todo"));
-  await ready;
+  await ensureReady();
 
   const search = h("input", {
     class: "input",

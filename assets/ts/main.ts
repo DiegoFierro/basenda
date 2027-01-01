@@ -14,7 +14,7 @@ import { statsView } from "./statsview";
 import { unitView } from "./unit";
 import { certificateView } from "./certificate";
 import { h, icon, skeletons, toast } from "./ui";
-import { getActiveProfile, getSignedInProfile, isUserSignedIn, loadProfiles, logoutActiveProfile, switchActiveProfile } from "./gdrive";
+import { getSignedInProfile, isUserSignedIn, loadProfiles, logoutActiveProfile, switchActiveProfile } from "./gdrive";
 import type { LocalProfile } from "./profiles";
 import type { CefrLevel } from "./types";
 import { promptDialog } from "./dialogs";
@@ -180,7 +180,8 @@ function openProfileSwitcher() {
   registerTabBtn.addEventListener("click", () => { activeTab = "register"; updateTabs(); });
   updateTabs();
 
-  const closeBtn = h("button", { type: "button", class: "btn btn-secondary sm", onClick: close }, "Cerrar");
+  const closeBtnTop = h("button", { type: "button", class: "btn btn-secondary sm", onClick: close }, "Cerrar");
+  const closeBtnBottom = h("button", { type: "button", class: "btn btn-secondary sm", onClick: close }, "Cerrar");
   backdrop = h(
     "div",
     {
@@ -200,7 +201,7 @@ function openProfileSwitcher() {
         "div",
         { class: "row", style: "justify-content:space-between;align-items:center" },
         h("h2", { class: "h2", style: "margin:0" }, "Cuenta de estudio"),
-        closeBtn
+        closeBtnTop
       ),
       h("div", { class: "seg", role: "tablist", "aria-label": "Acceso a cuenta", style: "display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)" },
         loginTabBtn,
@@ -224,13 +225,13 @@ function openProfileSwitcher() {
               },
             }, "Cerrar sesión")
           : h("span", null),
-        closeBtn
+        closeBtnBottom
       )
     )
   );
   window.addEventListener("keydown", onKey);
   document.body.append(backdrop);
-  closeBtn.focus();
+  closeBtnTop.focus();
 }
 function openInAppHelp() {
   document.getElementById("basenda-help-modal")?.remove();
@@ -272,7 +273,7 @@ function openInAppHelp() {
         h("h2", { class: "h2", style: "margin:0" }, "Ayuda rápida"),
         closeBtn
       ),
-      h("p", { class: "muted", style: "margin:0" }, "Cada curso se organiza en cursos de hasta 20 tarjetas que se completan en orden mediante Presentación, Quiz, Audición y Escritura."),
+      h("p", { class: "muted", style: "margin:0" }, "Cada curso se organiza en mazos de hasta 20 tarjetas que se completan en orden mediante Presentación, Quiz, Audición y Escritura."),
       h("strong", null, "Repaso espaciado y exámenes"),
       h("p", { class: "muted", style: "margin:0" }, "Al completar un curso, sus tarjetas pasan al calendario de repaso (SM-2). Los exámenes de nivel y el examen de nivelación permiten evaluar y desbloquear certificados."),
       h("strong", { class: "desktop-only" }, "Atajos principales"),
@@ -628,17 +629,14 @@ async function route() {
       return fn();
     };
 
-    if (STUDY_ROUTES.has(r.name)) {
-      }
-
     v = r.name === "dictionary" ? await dictionaryView(r.slug)
       : r.name === "cards" ? await dictionaryView(r.slug)
-      : r.name === "lessons" ? await requireAuth("Inicia sesión para ver las cursos de tu cuenta", () => courseView(r.slug!))
+      : r.name === "lessons" ? await requireAuth("Inicia sesión para ver las lecciones de tu cuenta", () => courseView(r.slug!))
       : r.name === "placement" ? await requireAuth("Inicia sesión para realizar la prueba de nivel", () => placementExamView(r.slug!))
       : r.name === "exam" ? await requireAuth("Inicia sesión para rendir exámenes", () => levelExamView(r.slug!, r.level!, { mode: r.mode }))
-      : r.name === "unit" ? await requireAuth("Inicia sesión para estudiar las cursos de tu cuenta", () => unitView(r.slug!, r.n!))
+      : r.name === "unit" ? await requireAuth("Inicia sesión para estudiar las lecciones de tu cuenta", () => unitView(r.slug!, r.n!))
       : r.name === "cert" ? await requireAuth("Inicia sesión para ver tus certificados", async () => { const m = await getCourse(r.slug!); return m ? certificateView(m, r.level as CefrLevel | undefined) : courseView(r.slug!); })
-      : r.name === "study" ? await requireAuth("Inicia sesión para estudiar cursos", () => sessionView(r.slug!, { mode: "study", deck: r.n!, deckOnly: r.deckOnly, includeReview: r.includeReview }))
+      : r.name === "study" ? await requireAuth("Inicia sesión para estudiar mazos", () => sessionView(r.slug!, { mode: "study", deck: r.n!, deckOnly: r.deckOnly, includeReview: r.includeReview }))
       : r.name === "review" ? await requireAuth("Inicia sesión para repasar", () => sessionView(r.slug!, { mode: "review", noNew: r.noNew }))
       : r.name === "match" ? await requireAuth("Inicia sesión para practicar", () => sessionView(r.slug!, { mode: "practice", deck: r.n, matchOnly: true }))
       : r.name === "practice" ? await requireAuth("Inicia sesión para practicar", () => sessionView(r.slug!, { mode: "practice", deck: r.n }))
@@ -698,6 +696,7 @@ function buildSiteFooter(): HTMLElement {
       h("strong", { style: "font-size:var(--fs-md)" }, "Basenda")
     ),
     h("p", { class: "muted", style: "margin:0;font-size:var(--fs-xs);line-height:1.6;max-width:34ch" },
+      "Aprende idiomas a tu ritmo con mazos cortos, repaso espaciado y funcionamiento sin conexión."
     )
   );
 

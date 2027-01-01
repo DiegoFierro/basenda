@@ -8,15 +8,14 @@ import { openNote } from "./note";
 import { renderInputAccessories } from "./keyboards";
 import { advanceMatch, advancePresent, answer, buildReview, buildStudy, current, difficult, isDone, progress, type Item, type Session } from "./session";
 import { chooseSkill, isDue, qualityOf } from "./srs";
-import { addActivity, applyReview, clearSession, completeDeck, decksOf, deckStatus, getUnifiedCards, getCourse, getDecks, getNotes, getSrs, loadSession, putActivity, putSrs, saveSession, startDeck } from "./store";
+import { addActivity, applyReview, clearSession, completeDeck, decksOf, deckStatus, getUnifiedCards, getCourse, getDecks, getNotes, getSrs, loadSession, putSrs, saveSession, startDeck } from "./store";
 import { dayKey, forecast, formatDuration } from "./stats";
 import { hasVoice, speak, speakSlow, stopSpeaking } from "./tts";
 import { empty, h, icon, iconBtn, plural, toast } from "./ui";
 import { courseName } from "./courses";
 import { loadCognateContext, renderCognateSupport } from "./cognate-ui";
 import { missingView } from "./course";
-import type { Activity, Card, Skill, Srs } from "./types";
-import { db } from "./db";
+import type { Card, Skill } from "./types";
 import { haptic } from "./telegram";
 
 export type Kind =
@@ -94,7 +93,7 @@ export async function sessionView(slug: string, kind: Kind): Promise<View> {
               noNew ? "Sin tarjetas aprendidas para repasar" : "Estás al día",
               srs.size
                 ? (nextDay > 0 ? `Lo siguiente vence ${nextDay === 1 ? "mañana" : `en ${nextDay} días`}.` : "No hay repasos en los próximos 14 días.")
-                : "Completa tu primer curso para empezar a repasar.",
+                : "Completa tu primer mazo para empezar a repasar.",
               h("a", { class: "btn btn-primary", href: `#/c/${slug}` }, "Volver al curso")
             ))
         };
@@ -116,16 +115,16 @@ export async function sessionView(slug: string, kind: Kind): Promise<View> {
       ? cards.filter((c) => !c.lesson && inTopic(c.cat, kind.topic!)).map((c) => c.id)
       : (byDeck.get(kind.deck ?? -1) ?? []).map((c) => c.id);
     const ids = shuffle(pool.filter((id) => byId.has(id)), seedOf(slug + dayKey())).slice(0, kind.topic ? 40 : 30);
-    if (!ids.length) return { title: "Práctica", back: backPath, el: h("div", { class: "stack" }, empty("No hay tarjetas para practicar", kind.difficult ? "Aún no tienes tarjetas difíciles." : "Este curso está vacío.", h("a", { class: "btn btn-primary", href: `#${backPath}` }, "Volver"))) };
+    if (!ids.length) return { title: "Práctica", back: backPath, el: h("div", { class: "stack" }, empty("No hay tarjetas para practicar", kind.difficult ? "Aún no tienes tarjetas difíciles." : "Este mazo está vacío.", h("a", { class: "btn btn-primary", href: `#${backPath}` }, "Volver"))) };
     if (kind.matchOnly) {
       const chunks: { kind: "match"; ids: string[] }[] = [];
       for (let i = 0; i < ids.length; i += 5) {
         const part = ids.slice(i, i + 5);
         if (part.length >= 2) chunks.push({ kind: "match", ids: part });
       }
-      session = { v: 1, mode: "practice", slug, deck: kind.deck, label: kind.deck ? `Unir parejas · Curso ${kind.deck}` : "Unir parejas", rounds: chunks, r: 0, queue: [], firstTry: {}, errors: {}, assisted: {}, total: chunks.reduce((a, r) => a + r.ids.length, 0), done: 0, answered: 0, correct: 0, startedAt: now, seconds: 0 };
+      session = { v: 1, mode: "practice", slug, deck: kind.deck, label: kind.deck ? `Unir parejas · Mazo ${kind.deck}` : "Unir parejas", rounds: chunks, r: 0, queue: [], firstTry: {}, errors: {}, assisted: {}, total: chunks.reduce((a, r) => a + r.ids.length, 0), done: 0, answered: 0, correct: 0, startedAt: now, seconds: 0 };
     } else {
-      session = buildReview("practice", slug, ids.map((id, i) => ({ id, skill: skills[(i + (seedOf(id) % 3)) % skills.length] })), now, kind.topic ? `Curso: ${TOPICS[kind.topic] ?? kind.topic}` : kind.difficult ? "Tarjetas difíciles" : `Práctica del curso ${kind.deck}`);
+      session = buildReview("practice", slug, ids.map((id, i) => ({ id, skill: skills[(i + (seedOf(id) % 3)) % skills.length] })), now, kind.topic ? `Tema: ${TOPICS[kind.topic] ?? kind.topic}` : kind.difficult ? "Tarjetas difíciles" : `Práctica del mazo ${kind.deck}`);
     }
   }
   let s: Session = session!;
@@ -135,7 +134,6 @@ export async function sessionView(slug: string, kind: Kind): Promise<View> {
   type Shown = { item: Item; ok: boolean; verdict?: Verdict; match?: string; chosen?: number; assisted: boolean };
   let shown: Shown | null = null;     // respuesta ya dada, mostrando la corrección
   let t0 = performance.now(), hinted = false, hintLevel = 0;
-  let snap: { session: Session; srs?: Srs; activity?: Activity; id: string } | null = null;
   let finished = false;
   const root = h("div", { class: "session" });
   const persist = () => (s.mode === "practice" ? Promise.resolve() : saveSession(s));
@@ -160,7 +158,7 @@ export async function sessionView(slug: string, kind: Kind): Promise<View> {
     const show = () => {
       const c = list[i];
       const last = i === list.length - 1;
-      root.replaceChildren(top(), h("div", { class: "s-label" }, `${s.mode === "study" ? `Curso ${sessionDeck} · ` : ""}Tarjeta ${i + 1} de ${list.length}`),
+      root.replaceChildren(top(), h("div", { class: "s-label" }, `${s.mode === "study" ? `Mazo ${sessionDeck} · ` : ""}Tarjeta ${i + 1} de ${list.length}`),
         h("div", { class: "flash-wrap" }, flashcard(c, tl, Boolean(meta!.has_ipa), [renderCognateSupport(c, cog, true),
           h("button", { type: "button", class: "btn btn-ghost sm", onClick: () => void openNote(slug, c, (t) => { notes.set(c.pos, t); show(); }) }, noteOf(c) ? `📝 ${noteOf(c)}` : "Añadir nota")])),
         h("div", { class: "s-actions" },
@@ -334,7 +332,7 @@ export async function sessionView(slug: string, kind: Kind): Promise<View> {
 
     root.replaceChildren(
       top(),
-      h("div", { class: "s-label" }, `${s.mode === "study" ? `Curso ${sessionDeck} · ` : ""}Unir parejas (${list.length})`),
+      h("div", { class: "s-label" }, `${s.mode === "study" ? `Mazo ${sessionDeck} · ` : ""}Unir parejas (${list.length})`),
       statusMsg,
       grid,
       h("div", { class: "s-actions desktop-only" },
@@ -350,7 +348,7 @@ export async function sessionView(slug: string, kind: Kind): Promise<View> {
     let skill = item.skill;
     const pool = cards;
     const seed = seedOf(c.id + ":" + s.answered);
-    const label = h("div", { class: "s-label" }, `${s.label ?? (s.mode === "study" ? `Curso ${sessionDeck}` : "")} · ${SKILL_LABEL[skill]}${retry ? " · otra vez" : ""}`);
+    const label = h("div", { class: "s-label" }, `${s.label ?? (s.mode === "study" ? `Mazo ${sessionDeck}` : "")} · ${SKILL_LABEL[skill]}${retry ? " · otra vez" : ""}`);
     const card = h("div", { class: "q-card" + (retry ? " pop" : "") });
     const actions = h("div", { class: "s-actions" });
     let optItems: { items: Card[]; answer: number } | null = null;
@@ -479,8 +477,6 @@ export async function sessionView(slug: string, kind: Kind): Promise<View> {
   async function submit(a: { item: Item; ok: boolean; assisted: boolean; verdict?: Verdict; match?: string; chosen?: number }) {
     if (shown || finished) return;
     const ms = performance.now() - t0, k = `${a.item.id}|${a.item.skill}`, first = !(k in s.firstTry), c = byId.get(a.item.id)!;
-    const day = dayKey(), act = await (await db()).get<Activity>("activity", `${slug}:${day}`);
-    snap = { session: s, srs: srs.get(c.id), activity: act, id: c.id };
     s = answer(s, a.ok, { assisted: a.assisted, ms });
     shown = { ...a, assisted: a.assisted };
     const secs = Math.min(60, ms / 1000);
@@ -515,16 +511,16 @@ export async function sessionView(slug: string, kind: Kind): Promise<View> {
     await clearSession(slug, s.mode, sessionDeck);
     app.refreshList(); app.refreshInfo();
     const nextDeck = kind.mode === "study" ? order[order.indexOf(kind.deck) + 1] : undefined;
-    const title = kind.mode === "study" ? `¡Curso ${kind.deck} completado!` : kind.mode === "review" ? "Repaso terminado" : "Práctica terminada";
+    const title = kind.mode === "study" ? `¡Mazo ${kind.deck} completado!` : kind.mode === "review" ? "Repaso terminado" : "Práctica terminada";
     const more = kind.mode === "review" ? [...(await getSrs(slug)).values()].filter((x) => isDue(x, Date.now())).length : 0;
     root.replaceChildren(h("div", { class: "s-top" }, iconBtn("x", "Cerrar", exit)), h("div", { class: "q-card summary" },
       h("div", { class: "row" }, h("span", { class: "chip-s ok" }, icon("check", 14), "Hecho"), h("span", { class: "kicker" }, name)), h("h2", { class: "h2" }, title),
-      h("p", { class: "q-sub", style: "margin:0" }, kind.mode === "study" ? `${plural(learned, "tarjeta", "tarjetas")} ya en tu calendario de repaso. ${nextDeck !== undefined ? `El curso ${nextDeck} está desbloqueado.` : "¡Has completado todos los cursos del curso!"}` : `${plural(s.done, "tarjeta repasada", "tarjetas repasadas")}.`),
+      h("p", { class: "q-sub", style: "margin:0" }, kind.mode === "study" ? `${plural(learned, "tarjeta", "tarjetas")} ya en tu calendario de repaso. ${nextDeck !== undefined ? `El mazo ${nextDeck} está desbloqueado.` : "¡Has completado todos los mazos del curso!"}` : `${plural(s.done, "tarjeta repasada", "tarjetas repasadas")}.`),
       h("p", { class: "q-sub", style: "margin:0" }, `Tiempo: ${formatDuration(s.seconds)} · ${plural(s.answered, "prueba", "pruebas")}`),
       hard.length ? h("div", { class: "stack" }, h("strong", null, "Te costaron un poco más"), h("div", { class: "diff-list" }, ...hard.map((c) => h("span", { class: "chip-s bad", lang: tl }, `${c.tgt[0]} · ${c.src[0]}`)))) : h("p", { class: "q-sub", style: "margin:0" }, "Sin tarjetas difíciles en esta sesión.")),
       h("div", { class: "s-actions" },
         spec ? h("a", { class: "btn btn-primary lg", href: `#/c/${slug}/d/${sessionDeck}/unit?part=ex` }, "Ejercicios de la lección") : null,
-        nextDeck !== undefined ? h("a", { class: "btn btn-primary lg", id: "next", href: `#/c/${slug}/d/${nextDeck}` }, `Ir al curso ${nextDeck}`) : null,
+        nextDeck !== undefined ? h("a", { class: "btn btn-primary lg", id: "next", href: `#/c/${slug}/d/${nextDeck}` }, `Ir al mazo ${nextDeck}`) : null,
         kind.mode === "review" && more ? h("a", { class: "btn btn-primary lg", id: "next", href: `#/c/${slug}/review`, onClick: () => setTimeout(() => app.rerender(), 0) }, `Seguir repasando (${more})`) : null,
         h("a", { class: nextDeck !== undefined || more ? "btn btn-secondary lg" : "btn btn-primary lg", href: `#${backPath}`, id: nextDeck !== undefined || more ? undefined : "next" }, "Volver")));
     (document.getElementById("next") as HTMLElement | null)?.focus();

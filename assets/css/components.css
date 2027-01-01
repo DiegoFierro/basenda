@@ -96,9 +96,7 @@ body{margin:0;background:var(--c-bg-app);color:var(--c-text);font:var(--fw-md) v
     transform: translate3d(0, 0, 0) scale(1);
   }
 }
-.content > .stack,
-.card-n,
-.level-card {
+.content > .stack {
   animation: tg-in var(--dur-base) var(--ease-spring) both;
 }
 .btn {
@@ -108,48 +106,17 @@ body{margin:0;background:var(--c-bg-app);color:var(--c-text);font:var(--fw-md) v
   transform: scale(.97);
   opacity: .9;
 }
-.deck,
-.card-n.is-structured {
+.deck {
   transition: transform var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
 }
-.deck:active,
-.card-n.is-structured:active {
+.deck:active {
   transform: scale(.985);
 }
-@keyframes deck-focus-pulse {
-  0% { transform: scale(1); opacity: 1; }
-  40% { transform: scale(1.015); opacity: .94; }
-  100% { transform: scale(1); opacity: 1; }
-}
-.node.is-jumping .card-n {
-  animation: deck-focus-pulse 520ms var(--ease-spring);
-  border-color: var(--c-accent);
-  box-shadow: 0 0 0 3px var(--c-accent-soft);
-}
-@media (min-width: 1024px) {
-  }
 @media (prefers-reduced-motion: reduce) {
-  .content > .stack,
-  .card-n,
-  .level-card,
-  .node.is-jumping .card-n {
+  .content > .stack {
     animation: none !important;
     transition: none !important;
   }
-}
-
-.level-details > summary {
-  list-style: none;
-  cursor: pointer;
-}
-.level-details > summary::-webkit-details-marker {
-  display: none;
-}
-.level-details-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
-  margin-top: var(--sp-3);
 }
 
 /* Diálogos propios (confirmar / pedir texto) */

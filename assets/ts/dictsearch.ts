@@ -12,7 +12,18 @@ const bare = (t: string) => t.replace(/^(l'|d'|(el|la|los|las|lo|li|le|les|un|un
 const json = <T>(path: string) => fetch(path).then((r) => (r.ok ? (r.json() as Promise<T>) : ({} as T))).catch(() => ({} as T));
 let posData: Record<string, string> = {};
 let audios: Record<string, Record<string, string>> = {};
-export const ready = Promise.all([json<typeof posData>("collections/pos.json"), json<typeof audios>("audio/index.json")]).then(([p, a]) => { posData = p; audios = a; });
+let readyPromise: Promise<void> | null = null;
+/** Carga perezosa de categorías y audios: solo cuando se abre el diccionario. */
+export const ensureReady = (): Promise<void> => {
+  readyPromise ??= Promise.all([
+    json<typeof posData>("collections/pos.json"),
+    json<typeof audios>("audio/index.json"),
+  ]).then(([p, a]) => {
+    posData = p;
+    audios = a;
+  });
+  return readyPromise;
+};
 export const posOf = (c: Card) => posData[c.en.toLowerCase()] ?? "";
 
 /** Busca solo en el idioma del curso y en español; el inglés de la hoja no cuenta. */
@@ -43,6 +54,6 @@ export function speaker(c: Card, slug: string, lang: string): HTMLButtonElement 
     if (file) void new Audio(`audio/${slug}/${encodeURIComponent(file)}`).play();
     else void speak(c.tgt[0], lang, app.settings.ttsRate);
   } }, icon("volume", 20));
-  void Promise.all([ready, hasVoice(lang).catch(() => false)]).then(([, voice]) => { b.hidden = !voice && !audios[slug]?.[c.tgt[0]]; });
+  void Promise.all([ensureReady(), hasVoice(lang).catch(() => false)]).then(([, voice]) => { b.hidden = !voice && !audios[slug]?.[c.tgt[0]]; });
   return b;
 }

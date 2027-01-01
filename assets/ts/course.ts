@@ -17,7 +17,6 @@ import { getVoicesForLang, hasVoice, speak, stopSpeaking } from "./tts";
 import { getLevelForDeck, loadAllManualLessonsForLevel } from "./lessons";
 import { inTopic, TOPICS } from "./topics";
 import { CEFR_LEVELS, type Card, type CefrLevel } from "./types";
-import { confirmDialog } from "./dialogs";
 
 export function courseTabs(slug: string, active: "path" | "stats"): HTMLElement {
   const items: [string, "path" | "stats", string, string][] = [
@@ -148,12 +147,8 @@ export async function courseView(slug: string, profile = false): Promise<View> {
       const st = !strict && rawSt === "locked" ? "available"
         : pending !== undefined && order.indexOf(n) > order.indexOf(pending) ? "locked" : rawSt;
       const resumed = st === "available" && !!(await loadSession(slug, "study", n));
-      const [cls, label] = STATUS[st];
       const lessonTitle = titles.get(n);
       const hasLesson = lessonDecks.has(n);
-      const headingText = lessonTitle && lessonTitle !== `Mazo ${n}` && lessonTitle !== `Curso ${n}`
-        ? `Mazo ${n} · ${lessonTitle}`
-        : `Mazo ${n}`;
       const sub = lessonTitle && lessonTitle !== `Mazo ${n}` && lessonTitle !== `Curso ${n}` ? lessonTitle : plural(list.length, "tarjeta", "tarjetas");
       // Cada rectángulo lleva sus propios botones; repasar se activa al completarlo.
       const step = (st: typeof rawSt, href: string, cls: string, face: Node | string, title: string, text: string, learn: string, review: string, done: boolean) =>
@@ -249,7 +244,10 @@ export async function courseView(slug: string, profile = false): Promise<View> {
     const voiceBox = [
       voices.length ? field(`Voz para ${langName(meta.target_lang)}`, h("select", { class: "input", onChange: (e: Event) => void save({ voiceByLang: { ...(app.settings.voiceByLang ?? {}), [meta.target_lang]: (e.target as HTMLSelectElement).value } }) },
         ...[["", "Voz predeterminada del sistema"], ...voices.map((v) => [v.name, `${v.name} (${v.lang})`])].map(([val, label]) => h("option", { value: val, selected: val === curVoice }, label)))) : h("p", { class: "muted" }, "Este dispositivo no tiene voces para este idioma."),
-      voices.length ? h("button", { type: "button", class: "profile-link", onClick: () => void speak("Hola", meta.target_lang, app.settings.ttsRate) }, icon("volume", 18), "Probar voz") : null,
+      voices.length ? h("button", { type: "button", class: "profile-link", onClick: async () => {
+        const sample = (await getUnifiedCards(slug).catch(() => [] as Card[]))[0]?.tgt[0] ?? name;
+        void speak(sample, meta.target_lang, app.settings.ttsRate);
+      } }, icon("volume", 18), "Probar voz") : null,
       field("Velocidad de la voz, 50 a 200 % (todos los cursos)", h("input", { class: "input", type: "number", min: 50, max: 200, value: Math.round(app.settings.ttsRate * 100),
         onChange: (e: Event) => void save({ ttsRate: Math.min(200, Math.max(50, Number((e.target as HTMLInputElement).value) || 100)) / 100 }) })),
     ];
@@ -266,8 +264,7 @@ export async function courseView(slug: string, profile = false): Promise<View> {
         h("button", { type: "button", class: "btn btn-secondary sm", onClick: () => sharePreview(slug, name, ficha) }, "Compartir")),
       box("Descripción", h("p", null, ficha?.dato ?? "Estamos preparando la ficha de este idioma."),
         ficha?.familia ? h("p", { class: "muted" }, `Familia: ${ficha.familia}. Escritura: ${ficha.escritura}.`) : null,
-        ficha?.lat !== undefined ? h("a", { class: "profile-link", target: "_blank", rel: "noopener", href: `https://www.openstreetmap.org/?mlat=${ficha.lat}&mlon=${ficha.lon}#map=4/${ficha.lat}/${ficha.lon}` }, `📍 ${ficha.lugar}`) : null,
-        null),
+        ficha?.lat !== undefined ? h("a", { class: "profile-link", target: "_blank", rel: "noopener", href: `https://www.openstreetmap.org/?mlat=${ficha.lat}&mlon=${ficha.lon}#map=4/${ficha.lat}/${ficha.lon}` }, `📍 ${ficha.lugar}`) : null),
       box("Estadísticas",
         h("p", null, `${sum.decksDone} de ${sum.decks} mazos · ${sum.learned} de ${sum.total} tarjetas (${coursePct} %) · ${sum.due} por repasar`),
         link(`#/c/${slug}/stats`, "chart", "Ver estadísticas completas"),
@@ -443,7 +440,7 @@ export async function deckView(slug: string, n: number): Promise<View> {
     : null;
 
   const cta = st === "locked" && app.settings.strictSequence !== false
-    ? h("div", { class: "banner" }, icon("lock", 16), " Completa el curso anterior para desbloquear este.", " ", h("a", { href: `#/c/${slug}/d/${order[order.indexOf(n) - 1]}` }, `Ir al mazo ${order[order.indexOf(n) - 1]}`))
+    ? h("div", { class: "banner" }, icon("lock", 16), " Completa el mazo anterior para desbloquear este.", " ", h("a", { href: `#/c/${slug}/d/${order[order.indexOf(n) - 1]}` }, `Ir al mazo ${order[order.indexOf(n) - 1]}`))
     : h("div", { class: "hero-cta" },
         h("a", { class: st === "completed" ? "btn btn-secondary lg" : "btn btn-primary lg", href: `#/c/${slug}/d/${n}/study?deckOnly=1&noReview=1` }, icon("book", 16), "Aprender"),
         st === "completed"
@@ -459,5 +456,5 @@ export async function deckView(slug: string, n: number): Promise<View> {
       playerBar),
     h("div", { class: "card" }, ...list.map((c, i) => row(c, i))));
 
-  return { title: `${name} · mazo ${n}`, el, back: `/c/${slug}`, info: await infoPane(slug, { meta, cards, decks, srs }), cleanup: stopPlayer };
+  return { title: `${name} · mazo ${n}`, el, back: `/c/${slug}`, cleanup: stopPlayer };
 }

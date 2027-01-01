@@ -103,6 +103,14 @@ export async function loadManualLessonFile(slug: string, deck: number, totalDeck
   const cacheKey = `${slug}:${deck}`;
   if (manualLessonCache.has(cacheKey)) return manualLessonCache.get(cacheKey) ?? null;
 
+  // Evita hasta 5 peticiones 404 por mazo en cursos sin lecciones.
+  const discovered = await discoverManualLessons(slug, totalDecks);
+  if (manualLessonCache.has(cacheKey)) return manualLessonCache.get(cacheKey) ?? null;
+  if (!discovered.some((entry) => entry.lessonNumber === deck)) {
+    manualLessonCache.set(cacheKey, null);
+    return null;
+  }
+
   for (const url of candidateLessonFiles(slug, deck, totalDecks)) {
     try {
       const res = await fetch(url);

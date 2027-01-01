@@ -1,7 +1,6 @@
 import { go, type View } from "./app";
 import { chart, heatmap, shortDay, stacked } from "./charts";
 import { courseName } from "./courses";
-import { courseTabs, infoPane } from "./course";
 import { decksOf, getActivity, getUnifiedCards, getDecks, getSrs, listCourses } from "./store";
 import { completion, formatDuration, forecast, history, intervalDistribution, practice, skillsPerformance } from "./stats";
 import { empty, h } from "./ui";
@@ -17,7 +16,8 @@ export async function statsView(slug?: string): Promise<View> {
   if (!mine.length) return { title: "Estadísticas", back: slug ? `/c/${slug}` : "/", el: empty("Aún no hay estadísticas", "Descarga un curso y completa tu primer mazo.", h("a", { class: "btn btn-primary", href: "#/" }, "Ir al inicio")) };
   const now = Date.now();
   const per = await Promise.all(mine.map(async (c) => {
-    const [cards, decks, srs] = [await getUnifiedCards(c.slug), await getDecks(c.slug), [...(await getSrs(c.slug)).values()]];
+    const [cards, decks, srsMap] = await Promise.all([getUnifiedCards(c.slug), getDecks(c.slug), getSrs(c.slug)]);
+    const srs = [...srsMap.values()];
     const perDeck: Record<number, number> = {}; for (const [d, l] of decksOf(cards)) perDeck[d] = l.length;
     return { c, comp: completion(perDeck, [...decks.values()], srs), srs };
   }));
@@ -87,5 +87,5 @@ export async function statsView(slug?: string): Promise<View> {
   drawPracticeCard();
 
   const host = h("div", { class: "stack" }, ...(coursePicker ? [coursePicker] : []), completionCard, ...(skillsCard ? [skillsCard] : []), ...(intervalsCard ? [intervalsCard] : []), practiceCard);
-  return { title: slug ? `${courseName(mine[0])} · estadísticas` : "Estadísticas", back: slug ? `/c/${slug}` : "/", info: slug ? await infoPane(slug) : null, el: host };
+  return { title: slug ? `${courseName(mine[0])} · estadísticas` : "Estadísticas", back: slug ? `/c/${slug}` : "/", el: host };
 }
